@@ -46,7 +46,8 @@ document.body.append(tooltip);
 function hideTooltip(){tooltip.hidden=true;}
 function showTooltip(row,event){
   if(!$('distribution-table').classList.contains('chart-mode'))return;
-  tooltip.textContent=row.dataset.chartLabel;tooltip.hidden=false;
+  const target=event?.target.closest('.tier-emblem')??row;
+  tooltip.textContent=target.dataset.chartLabel;tooltip.hidden=false;
   const rect=row.getBoundingClientRect();
   const x=event?.clientX??rect.left+rect.width/2;
   const y=event?.clientY??rect.top+rect.height/2;
@@ -72,6 +73,9 @@ function distribution(){
       const emblem=cell(tr,'');emblem.className='tier-emblem';emblem.rowSpan=4;
       const img=document.createElement('img');img.src=`./img/${t.icon}`;
       img.alt=t.name.replace(/ \d+$/,'');img.loading='lazy';img.width=144;img.height=144;
+      const total=descending.slice(i,i+4).reduce((sum,tier)=>sum+tier.count,0);
+      emblem.dataset.chartLabel=`${img.alt} · ${fmt(total)} players`;
+      emblem.addEventListener('pointerenter',event=>showTooltip(emblem,event));
       emblem.append(img);
     }
     const name=cell(tr,t.name);name.className='tier-label';name.style.color=t.color;
