@@ -1,0 +1,12 @@
+[
+  { "name": "Sienna", "min": 0, "max": 10, "color": "#9F6830" },
+  { "name": "Cobalt", "min": 10, "max": 12, "color": "#2E479D" },
+  { "name": "Dandelion", "min": 12, "max": 14, "color": "#F68C18" },
+  { "name": "Cyan", "min": 14, "max": 15, "color": "#2FA9A8" },
+  { "name": "Scarlet", "min": 15, "max": 16, "color": "#941E24" },
+  { "name": "Coral", "min": 16, "max": 17, "color": "#DF87A0" },
+  { "name": "Argento", "min": 17, "max": 18, "color": "#DADBDA" },
+  { "name": "Eldora", "min": 18, "max": 19, "color": "#ECC251" },
+  { "name": "Crimson", "min": 19, "max": 20, "color": "#BF2F2F" },
+  { "name": "Imperial", "min": 20, "max": 24, "color": "#694894" }
+]
