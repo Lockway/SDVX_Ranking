@@ -23,7 +23,15 @@ async function render() {
     }
     if(token!==generation)return;
     const fragment=document.createDocumentFragment();
-    for(const r of rows){const tr=document.createElement('tr');if(r.rank<=3)tr.className='podium';cell(tr,fmt(r.rank));cell(tr,r.id);cell(tr,r.name);cell(tr,(r.vf/1000).toFixed(3));fragment.append(tr);}
+    for(const r of rows){
+      const tr=document.createElement('tr');
+      if(r.rank<=3)tr.className='podium';
+      cell(tr,fmt(r.rank));cell(tr,r.id);cell(tr,r.name);
+      const volforce=cell(tr,(r.vf/1000).toFixed(3));
+      const tier=meta.tiers.find(t=>r.vf>=t.min&&r.vf<t.max);
+      if(tier)volforce.style.color=tier.color;
+      fragment.append(tr);
+    }
     $('rows').replaceChildren(fragment);$('empty').hidden=total!==0;
     $('status').textContent=`${query ? `“${query}”` : 'All players'} · ${fmt(total)} results${total?` · ${fmt(page*100+1)}–${fmt(Math.min((page+1)*100,total))}`:''}`;pager(total);
   }catch(e){if(token===generation)$('status').textContent=e.message;}
@@ -51,6 +59,7 @@ function distribution(){
     }
     const name = cell(tr, t.name);
     name.className = 'tier-label';
+    name.style.color = t.color;
     name.title = `${(t.min/1000).toFixed(3)}–${((t.max-1)/1000).toFixed(3)}`;
     cell(tr,fmt(t.count));cell(tr,fmt(t.cumulative));cell(tr,meta.total?`${(t.cumulative/meta.total*100).toFixed(2)}%`:'0.00%');$('tiers').append(tr);
   }
@@ -77,7 +86,7 @@ function distribution(){
     const label=`${t.name} · ${(t.min/1000).toFixed(3)}–${((t.max-1)/1000).toFixed(3)} · ${fmt(t.count)} players`;
     b.title=label;
     b.setAttribute('aria-label',label);
-    const name=document.createElement('span');name.className='bar-label';name.textContent=t.name;
+    const name=document.createElement('span');name.className='bar-label';name.textContent=t.name;name.style.color=t.color;
     const track=document.createElement('span');track.className='bar-track';
     const bar=document.createElement('span');bar.className='bar';bar.style.width=`${t.count/maximum*100}%`;bar.style.background=t.color;
     track.append(bar);
