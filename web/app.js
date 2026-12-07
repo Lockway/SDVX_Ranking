@@ -55,7 +55,22 @@ function distribution(){
     cell(tr,fmt(t.count));cell(tr,fmt(t.cumulative));cell(tr,meta.total?`${(t.cumulative/meta.total*100).toFixed(2)}%`:'0.00%');$('tiers').append(tr);
   }
   const maximum=Math.max(1,...meta.tiers.map(t=>t.count));
-  for(const t of descending){
+  let groupRows;
+  for(let i=0;i<descending.length;i++){
+    const t=descending[i];
+    if(i%4===0){
+      const group=document.createElement('div');group.className='chart-tier-group';
+      const img=document.createElement('img');
+      img.className='chart-emblem';
+      img.src=`./img/${t.icon}`;
+      img.alt=t.name.replace(/ \d+$/, '');
+      img.loading='lazy';
+      img.width=144;
+      img.height=144;
+      groupRows=document.createElement('div');groupRows.className='chart-tier-rows';
+      group.append(img,groupRows);
+      $('chart').append(group);
+    }
     const b=document.createElement('button');
     b.type='button';
     b.className='bar-row';
@@ -70,7 +85,7 @@ function distribution(){
     b.append(name,track,count);
     b.addEventListener('click',()=>{$('chart-detail').textContent=label;});
     b.addEventListener('focus',()=>{$('chart-detail').textContent=label;});
-    $('chart').append(b);
+    groupRows.append(b);
   }
 }
 for(const id of ['numbers','bars'])$(id).addEventListener('click',()=>{const numeric=id==='numbers';$('numbers').setAttribute('aria-pressed',numeric);$('bars').setAttribute('aria-pressed',!numeric);$('distribution-table').hidden=!numeric;$('chart-view').hidden=numeric;});
