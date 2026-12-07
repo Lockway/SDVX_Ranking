@@ -26,7 +26,16 @@ async function render() {
     for(const r of rows){
       const tr=document.createElement('tr');
       if(r.rank<=3)tr.className='podium';
-      cell(tr,fmt(r.rank));cell(tr,r.id);cell(tr,r.name);
+      cell(tr,fmt(r.rank));cell(tr,r.id);
+      const name=cell(tr,'');
+      const profile=document.createElement('a');
+      profile.className='profile-link';
+      profile.href=`https://p.eagate.573.jp/game/sdvx/vii/playdata/rival/profile.html?rival_id=${encodeURIComponent(r.id)}`;
+      profile.target='_blank';
+      profile.rel='noopener noreferrer';
+      profile.textContent=r.name;
+      profile.setAttribute('aria-label',`${r.name} (${r.id}) — Open profile in a new tab`);
+      name.append(profile);
       const volforce=cell(tr,(r.vf/1000).toFixed(3));
       const tier=meta.tiers.find(t=>r.vf>=t.min&&r.vf<t.max);
       if(tier)volforce.style.color=tier.color;
