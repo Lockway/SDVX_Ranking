@@ -33,8 +33,25 @@ async function search(event){event?.preventDefault();const token=++generation;qu
   if(token===generation)render();
 }
 function distribution(){
-  for(const t of [...meta.tiers].reverse()){
-    const tr=document.createElement('tr'),td=cell(tr,'');const name=document.createElement('span');name.className='tier-name';const img=document.createElement('img');img.src=`./img/${t.icon}`;img.alt='';img.loading='lazy';name.append(img,document.createTextNode(t.name));td.append(name);td.title=`${(t.min/1000).toFixed(3)}–${((t.max-1)/1000).toFixed(3)}`;
+  const descending = [...meta.tiers].reverse();
+  for(let i = 0; i < descending.length; i++){
+    const t = descending[i], tr = document.createElement('tr');
+    if(i % 4 === 0){
+      tr.className = 'tier-group-start';
+      const emblem = cell(tr, '');
+      emblem.className = 'tier-emblem';
+      emblem.rowSpan = 4;
+      const img = document.createElement('img');
+      img.src = `./img/${t.icon}`;
+      img.alt = t.name.replace(/ \d+$/, '');
+      img.loading = 'lazy';
+      img.width = 144;
+      img.height = 144;
+      emblem.append(img);
+    }
+    const name = cell(tr, t.name);
+    name.className = 'tier-label';
+    name.title = `${(t.min/1000).toFixed(3)}–${((t.max-1)/1000).toFixed(3)}`;
     cell(tr,fmt(t.count));cell(tr,fmt(t.cumulative));cell(tr,meta.total?`${(t.cumulative/meta.total*100).toFixed(2)}%`:'0.00%');$('tiers').append(tr);
   }
   const maximum=Math.max(1,...meta.tiers.map(t=>t.count));
