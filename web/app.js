@@ -49,21 +49,6 @@ async function search(event){event?.preventDefault();const token=++generation;qu
   if(query){$('status').textContent='Searching…';try{const key=`e:${query}`;const shard=await json(`./search/${bucket(key)}.json`);if(token!==generation)return;matches=shard[key]??[];}catch(e){if(token===generation)$('status').textContent=e.message;return;}}
   if(token===generation)render();
 }
-const tooltip=document.createElement('div');
-tooltip.id='chart-tooltip';tooltip.role='tooltip';tooltip.hidden=true;
-document.body.append(tooltip);
-function hideTooltip(){tooltip.hidden=true;}
-function showTooltip(row,event){
-  if(!$('distribution-table').classList.contains('chart-mode'))return;
-  const target=event?.target.closest('.tier-emblem')??row;
-  tooltip.textContent=target.dataset.chartLabel;tooltip.hidden=false;
-  const rect=row.getBoundingClientRect();
-  const x=event?.clientX??rect.left+rect.width/2;
-  const y=event?.clientY??rect.top+rect.height/2;
-  const box=tooltip.getBoundingClientRect();
-  tooltip.style.left=`${Math.max(8,Math.min(x+12,innerWidth-box.width-8))}px`;
-  tooltip.style.top=`${Math.max(8,y+14+box.height>innerHeight-8?y-box.height-12:y+14)}px`;
-}
 function alignChart(){
   const row=$('tiers').firstElementChild;
   if(!row)return;
@@ -76,57 +61,40 @@ function distribution(){
   const maximum=Math.max(1,...meta.tiers.map(t=>t.count));
   for(let i=0;i<descending.length;i++){
     const t=descending[i],tr=document.createElement('tr');
-    tr.dataset.chartLabel=`${t.name} · ${fmt(t.count)} players`;
     if(i%4===0){
       tr.className='tier-group-start';
       const emblem=cell(tr,'');emblem.className='tier-emblem';emblem.rowSpan=4;
       const img=document.createElement('img');img.src=`./img/${t.icon}`;
       img.alt=t.name.replace(/ \d+$/,'');img.loading='lazy';img.width=144;img.height=144;
-      const total=descending.slice(i,i+4).reduce((sum,tier)=>sum+tier.count,0);
-      emblem.dataset.chartLabel=`${img.alt} · ${fmt(total)} players`;
-      emblem.addEventListener('pointerenter',event=>showTooltip(emblem,event));
       emblem.append(img);
     }
     const name=cell(tr,t.name);name.className='tier-label';name.style.color=t.color;
-    name.dataset.range=`${(t.min/1000).toFixed(3)}–${((t.max-1)/1000).toFixed(3)}`;
-    name.title=name.dataset.range;
     const count=cell(tr,'');count.className='tier-count';
     const value=document.createElement('span');value.className='table-value';value.textContent=fmt(t.count);count.append(value);
-    const layer=document.createElement('button');layer.type='button';layer.className='chart-bar-layer';
-    layer.setAttribute('aria-label',tr.dataset.chartLabel);
+    const layer=document.createElement('span');layer.className='chart-bar-layer';
+    layer.setAttribute('role','img');
+    layer.setAttribute('aria-label',`${t.name} · ${fmt(t.count)} players`);
     const track=document.createElement('span');track.className='bar-track';
     const bar=document.createElement('span');bar.className='bar';bar.style.width=`${t.count/maximum*100}%`;bar.style.background=t.color;
     const chartCount=document.createElement('span');chartCount.className='bar-count';chartCount.textContent=fmt(t.count);
     track.append(bar);layer.append(track,chartCount);count.append(layer);
     cell(tr,fmt(t.cumulative)).className='table-stat';
     cell(tr,meta.total?`${(t.cumulative/meta.total*100).toFixed(2)}%`:'0.00%').className='table-stat';
-    tr.addEventListener('pointerenter',event=>showTooltip(tr,event));
-    tr.addEventListener('pointermove',event=>showTooltip(tr,event));
-    tr.addEventListener('pointerleave',hideTooltip);
-    layer.addEventListener('focus',()=>showTooltip(tr));
-    layer.addEventListener('blur',hideTooltip);
     $('tiers').append(tr);
   }
   alignChart();
-  new ResizeObserver(()=>{alignChart();hideTooltip();}).observe($('distribution-table'));
+  new ResizeObserver(alignChart).observe($('distribution-table'));
 }
 for(const id of ['numbers','bars'])$(id).addEventListener('click',()=>{
   const numeric=id==='numbers',table=$('distribution-table');
   const wasChart=table.classList.contains('chart-mode');
-  hideTooltip();
   $('numbers').setAttribute('aria-pressed',numeric);$('bars').setAttribute('aria-pressed',!numeric);
   table.classList.toggle('chart-mode',!numeric);
   table.querySelector('.chart-heading').setAttribute('aria-hidden',numeric);
   for(const stat of table.querySelectorAll('.table-stat'))stat.setAttribute('aria-hidden',!numeric);
-  for(const name of table.querySelectorAll('.tier-label')){
-    if(numeric)name.title=name.dataset.range;else name.removeAttribute('title');
-  }
   alignChart();
   if(!numeric&&!wasChart&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
     for(const bar of table.querySelectorAll('.bar'))bar.animate([{transform:'scaleX(0)'},{transform:'scaleX(1)'}],{duration:450,easing:'ease-out'});
   }
 });
-window.addEventListener('scroll',hideTooltip,true);
-window.addEventListener('resize',hideTooltip);
-document.addEventListener('keydown',event=>{if(event.key==='Escape')hideTooltip();});
 try{meta=await json('./meta.json');$('total').textContent=fmt(meta.total);$('updated').textContent=`Last update ${meta.date}`;distribution();$('search-form').addEventListener('submit',search);$('reset').addEventListener('click',()=>{$('query').value='';search();});await render();}catch(e){$('status').textContent=e.message;}
