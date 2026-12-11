@@ -18,6 +18,7 @@
 #distribution-table .tier-label{text-align:left;padding-left:14px;font-weight:700}
 #distribution-table .tier-emblem{width:164px;min-width:164px;padding:14px 10px;vertical-align:middle;text-align:center;background:#fff;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
 #distribution-table .tier-emblem:hover{background:#fafbfc}
+#distribution-table tr:has(> .tier-emblem:hover){background:#fff}
 .tier-emblem img{display:block;width:144px;height:144px;object-fit:contain;margin:auto}
 #distribution-table .tier-group-start td{border-top:1px solid #cdd2d8}
 #distribution-table .tier-group-start:first-child td{border-top:0}
@@ -37,6 +38,6 @@
 .bar-track{display:block;height:22px;border-left:1px solid #aaa;background:repeating-linear-gradient(to right,transparent 0,transparent calc(25% - 1px),#eceef0 calc(25% - 1px),#eceef0 25%)}
 .bar{display:block;height:100%;border-radius:0 2px 2px 0;transform-origin:left center}
 .bar-count{text-align:right;font-variant-numeric:tabular-nums}
-.chart-mode tr:hover .bar,.chart-bar-layer:focus-visible .bar{filter:brightness(.85)}
+.chart-mode tr:hover:not(:has(> .tier-emblem:hover)) .bar,.chart-bar-layer:focus-visible .bar{filter:brightness(.85)}
 #chart-tooltip{position:fixed;z-index:1000;max-width:calc(100vw - 16px);padding:8px 12px;border-radius:5px;background:#17191c;color:#fff;font:12px/1.4 Arial,Helvetica,sans-serif;box-shadow:0 3px 10px #0003;pointer-events:none}
 @media(max-width:600px){#distribution-table.chart-mode .chart-bar-layer{right:8px}#distribution-table .chart-heading{padding-right:8px}}
