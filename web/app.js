@@ -64,7 +64,7 @@ function distribution(){
     if(i%4===0){
       tr.className='tier-group-start';
       const emblem=cell(tr,'');emblem.className='tier-emblem';emblem.rowSpan=4;
-      const img=document.createElement('img');img.src=`./img/${t.icon}`;
+      const img=document.createElement('img');img.src=`./img/volforce/${t.icon}`;
       img.alt=t.name.replace(/ \d+$/,'');img.loading='lazy';img.width=144;img.height=144;
       emblem.append(img);
     }
