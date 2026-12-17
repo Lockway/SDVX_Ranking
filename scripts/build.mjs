@@ -54,7 +54,7 @@ export async function build(root = process.cwd()) {
   for (const [i, row] of roster.entries()) {
     const [id, team] = row;
     if (row.length !== 2 || !/^SV-\d{4}-\d{4}$/.test(id) || teams.has(id) ||
-        !/^[a-z0-9_-]+$/i.test(team) || !logos.has(`${team}.jpg`)) {
+        !/^[a-z0-9_-]+$/i.test(team) || !logos.has(`${team}.png`)) {
       throw Error(`data/bpl.csv ${i + 1}행의 ID, 중복 여부, 팀 이름과 로고 파일을 확인하세요.`);
     }
     teams.set(id, team);

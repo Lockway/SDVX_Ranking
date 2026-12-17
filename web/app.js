@@ -40,7 +40,7 @@ async function render() {
       team.className='team-logo';
       if(r.team){
         const logo=document.createElement('img');
-        logo.src=`./img/bpl/${r.team}.jpg`;
+        logo.src=`./img/bpl/${r.team}.png`;
         logo.alt=`BPL team: ${r.team}`;
         logo.loading='lazy';
         team.append(logo);

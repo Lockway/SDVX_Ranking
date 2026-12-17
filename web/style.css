@@ -13,7 +13,7 @@
 .rank-table th:nth-child(3){width:136px}
 .rank-table th:last-child{width:17%}
 .rank-table .team-logo{padding:0 4px}
-.team-logo img{display:block;width:87.5%;max-width:98px;height:28px;object-fit:contain;object-position:left center}
+.team-logo img{display:block;width:87.5%;max-width:98px;height:20px;object-fit:contain;object-position:left center}
 @media(max-width:600px){
   .rank-table{min-width:358px}
   .rank-table th:first-child{width:52px}
