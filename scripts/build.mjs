@@ -41,12 +41,13 @@ export function searchKeys(record) {
   return new Set([record.id, record.name].map(s => `e:${s.toUpperCase()}`));
 }
 export async function build(root = process.cwd()) {
-  const files = (await readdir(path.join(root,'data'))).filter(f => /^\d{4}-\d{2}-\d{2}\.csv$/.test(f) && !isNaN(Date.parse(f.slice(0,10))) && new Date(f.slice(0,10)).toISOString().slice(0,10) === f.slice(0,10)).sort();
-  if (!files.length) throw Error('data 폴더에 YYYY-MM-DD.csv 파일이 없습니다.');
+  const rankingDir = path.join(root,'data','ranking');
+  const files = (await readdir(rankingDir)).filter(f => /^\d{4}-\d{2}-\d{2}\.csv$/.test(f) && !isNaN(Date.parse(f.slice(0,10))) && new Date(f.slice(0,10)).toISOString().slice(0,10) === f.slice(0,10)).sort();
+  if (!files.length) throw Error('data/ranking 폴더에 YYYY-MM-DD.csv 파일이 없습니다.');
   const latest = files.at(-1);
   const levels = JSON.parse(await readFile(path.join(root,'scripts','levels.json'),'utf8'));
   if (!Array.isArray(levels) || !levels.length || levels.some(l => !l || typeof l.name !== 'string' || !l.name.trim() || !Number.isFinite(l.min) || !Number.isFinite(l.max) || typeof l.color !== 'string' || !/^#[\da-fA-F]{6}$/.test(l.color)) || levels[0].min !== 0 || levels.at(-1).max !== 24 || levels.some((l,i) => l.max <= l.min || (i && l.min !== levels[i-1].max))) throw Error('scripts/levels.json 계급 설정을 확인하세요.');
-  const {records, tiers} = prepare(parseCSV(await readFile(path.join(root,'data',latest),'utf8')), levels);
+  const {records, tiers} = prepare(parseCSV(await readFile(path.join(rankingDir,latest),'utf8')), levels);
   const out = path.join(root,'dist');
   await rm(out,{recursive:true,force:true}); await mkdir(path.join(out,'ranking'),{recursive:true}); await mkdir(path.join(out,'search'),{recursive:true});
   for (const file of ['index.html','style.css','app.js']) await cp(path.join(root,'web',file),path.join(out,file));
