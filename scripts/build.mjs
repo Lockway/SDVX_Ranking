@@ -48,6 +48,20 @@ export async function build(root = process.cwd()) {
   const levels = JSON.parse(await readFile(path.join(root,'scripts','levels.json'),'utf8'));
   if (!Array.isArray(levels) || !levels.length || levels.some(l => !l || typeof l.name !== 'string' || !l.name.trim() || !Number.isFinite(l.min) || !Number.isFinite(l.max) || typeof l.color !== 'string' || !/^#[\da-fA-F]{6}$/.test(l.color)) || levels[0].min !== 0 || levels.at(-1).max !== 24 || levels.some((l,i) => l.max <= l.min || (i && l.min !== levels[i-1].max))) throw Error('scripts/levels.json 계급 설정을 확인하세요.');
   const {records, tiers} = prepare(parseCSV(await readFile(path.join(rankingDir,latest),'utf8')), levels);
+  const roster = parseCSV(await readFile(path.join(root,'data','bpl.csv'),'utf8'));
+  const logos = new Set(await readdir(path.join(root,'img','bpl')));
+  const teams = new Map();
+  for (const [i, row] of roster.entries()) {
+    const [id, team] = row;
+    if (row.length !== 2 || !/^SV-\d{4}-\d{4}$/.test(id) || teams.has(id) ||
+        !/^[a-z0-9_-]+$/i.test(team) || !logos.has(`${team}.jpg`)) {
+      throw Error(`data/bpl.csv ${i + 1}행의 ID, 중복 여부, 팀 이름과 로고 파일을 확인하세요.`);
+    }
+    teams.set(id, team);
+  }
+  for (const record of records) {
+    if (teams.has(record.id)) record.team = teams.get(record.id);
+  }
   const out = path.join(root,'dist');
   await rm(out,{recursive:true,force:true}); await mkdir(path.join(out,'ranking'),{recursive:true}); await mkdir(path.join(out,'search'),{recursive:true});
   for (const file of ['index.html','style.css','app.js']) await cp(path.join(root,'web',file),path.join(out,file));

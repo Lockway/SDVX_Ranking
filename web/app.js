@@ -36,6 +36,15 @@ async function render() {
       profile.textContent=r.name;
       profile.setAttribute('aria-label',`${r.name} (${r.id}) — Open profile in a new tab`);
       name.append(profile);
+      const team=cell(tr,'');
+      team.className='team-logo';
+      if(r.team){
+        const logo=document.createElement('img');
+        logo.src=`./img/bpl/${r.team}.jpg`;
+        logo.alt=`BPL team: ${r.team}`;
+        logo.loading='lazy';
+        team.append(logo);
+      }
       const volforce=cell(tr,(r.vf/1000).toFixed(3));
       const tier=meta.tiers.find(t=>r.vf>=t.min&&r.vf<t.max);
       if(tier)volforce.style.color=tier.color;
