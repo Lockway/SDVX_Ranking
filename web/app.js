@@ -45,7 +45,7 @@ async function render() {
         logo.loading='lazy';
         team.append(logo);
       }
-      const volforce=cell(tr,(r.vf/1000).toFixed(3));
+      const volforce=cell(tr,(r.vf/1000).toFixed(3).padStart(6,'0'));
       const tier=meta.tiers.find(t=>r.vf>=t.min&&r.vf<t.max);
       if(tier)volforce.style.color=tier.color;
       fragment.append(tr);
