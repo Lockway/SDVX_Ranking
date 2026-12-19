@@ -71,7 +71,7 @@ function statusText(rows, player, total) {
   const from = rows[0].rank, to = rows.at(-1).rank;
   const ranks = from === to ? `rank ${fmt(from)}` : `ranks ${fmt(from)}–${fmt(to)}`;
   if (player) return `Around ${player.name} · ${ranks}`;
-  if (matches === null) return `All players · ${ranks} of ${fmt(total)}`;
+  if (matches === null) return `${fmt(total)} players · ${ranks}`;
   const slice = total > PAGE ? ` · ${fmt(page * PAGE + 1)}–${fmt(Math.min((page + 1) * PAGE, total))}` : '';
   return `“${query}” · ${fmt(total)} players${slice}`;
 }

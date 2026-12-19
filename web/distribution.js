@@ -63,7 +63,7 @@ export function distribution(onPick) {
     axis.push(el('div', {class: 'eq-level'},
       emblem(level[0], 28),
       el('span', {class: 'eq-name', text: levelName(level[0])}),
-      el('span', {class: 'eq-range', text: `${level[0].min / 1000}–${level.at(-1).max / 1000}`}),
+      el('span', {class: 'eq-range'}, `${level[0].min / 1000}`, el('span', {class: 'eq-to', text: `–${level.at(-1).max / 1000}`})),
     ));
   }
   const bars = $('eq-bars');

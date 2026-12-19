@@ -42,7 +42,7 @@ export function drawCard(player) {
       ),
     ),
     el('div', {class: 'card-actions'},
-      el('button', {type: 'button', class: 'ghost', text: 'See in ranking', onclick: () => scrollTo($('selected-row') ?? $('ranking'))}),
+      el('button', {type: 'button', class: 'ghost', onclick: () => scrollTo($('selected-row') ?? $('ranking'))}, icon('arrow-down'), 'See in ranking'),
       el('button', {type: 'button', class: 'ghost', onclick: copyLink}, icon('link'), 'Copy link'),
       el('a', {class: 'ghost', href: profileUrl(player.id), target: '_blank', rel: 'noopener noreferrer'},
         icon('external-link'), 'e-amusement profile', el('span', {class: 'sr-only', text: ' (opens in a new tab)'})),

@@ -1,6 +1,6 @@
 // BEMANI PRO LEAGUE teams and their players. One team is open at a time, which keeps the panel short.
 
-import {$, el} from './dom.js';
+import {$, el, icon} from './dom.js';
 import {getLeague} from './data.js';
 import {fmt, volforce, tierOf, teamLogo, playerLink} from './parts.js';
 
@@ -20,6 +20,7 @@ export async function league() {
       el('summary', {},
         teamLogo(t.team),
         el('div', {class: 'team-avg'}, el('span', {class: 'label', text: 'Average'}), el('strong', {text: t.average === null ? '—' : volforce(t.average)})),
+        icon('chevron-down'),
       ),
       el('ol', {}, ...t.members.map(member)),
     )));
