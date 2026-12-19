@@ -73,7 +73,7 @@ export async function build(root = process.cwd()) {
   }
   const out = path.join(root,'dist');
   await rm(out,{recursive:true,force:true}); await mkdir(path.join(out,'ranking'),{recursive:true}); await mkdir(path.join(out,'search'),{recursive:true});
-  for (const file of ['index.html','style.css','icons.svg','app.js','card.js','data.js','distribution.js','dom.js','league.js','parts.js','standing.js','url.js']) await cp(path.join(root,'web',file),path.join(out,file));
+  await cp(path.join(root,'web'),out,{recursive:true});
   await cp(path.join(root,'img'),path.join(out,'img'),{recursive:true});
   const save = (file,value) => writeFile(path.join(out,file),JSON.stringify(value));
   for (let i = 0; i < records.length; i += 100) await save(`ranking/${i / 100}.json`,records.slice(i,i+100));
