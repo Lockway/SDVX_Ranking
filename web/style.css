@@ -38,6 +38,8 @@ button, input { font: inherit; color: inherit; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .label { font-size: 12px; color: var(--mute); }
 .emblem { object-fit: contain; }
+.icon { flex: none; width: 1.15em; height: 1.15em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; vertical-align: -.2em; }
+.ghost .icon { margin-right: 6px; }
 .plate { display: inline-flex; padding: 4px 8px; border: 1px solid light-dark(var(--line), transparent); border-radius: 4px; background: light-dark(#fff, #eef0f3); }
 .plate img { display: block; height: 18px; width: auto; }
 #local-warning, noscript { display: block; padding: 12px var(--gutter); background: #4a1220; color: #fff; text-align: center; }
@@ -49,10 +51,12 @@ button, input { font: inherit; color: inherit; }
 .topbar { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 16px 24px; height: var(--bar); padding: 0 var(--gutter); background: var(--bg); border-bottom: 1px solid var(--line); }
 .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; font: 600 20px/1 var(--head); letter-spacing: .02em; text-transform: uppercase; white-space: nowrap; }
 .logo { height: 36px; width: auto; }
-#theme { margin-left: auto; }
+#theme { margin-left: auto; padding: 8px; line-height: 0; }
+#theme .icon { width: 18px; height: 18px; margin: 0; }
+#search-form > .icon { margin-left: 12px; color: var(--mute); }
 #search-form { flex: 0 1 480px; display: flex; align-items: center; height: 36px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); }
 #search-form:focus-within { border-color: var(--accent); }
-#query { flex: 1; min-width: 0; height: 100%; padding: 0 12px; border: 0; outline: 0; background: transparent; }
+#query { flex: 1; min-width: 0; height: 100%; padding: 0 10px; border: 0; outline: 0; background: transparent; }
 #query:not(:placeholder-shown) { text-transform: uppercase; }
 #query::placeholder { color: var(--mute); }
 kbd { margin-right: 8px; padding: 0 6px; border: 1px solid var(--line); border-radius: 4px; font: 12px/18px var(--body); color: var(--mute); }
@@ -71,8 +75,7 @@ h2 { margin: 0; font: 600 21px/1 var(--head); letter-spacing: .02em; text-transf
 .panel-head p { flex: 1 1 200px; margin: 0; color: var(--mute); font-size: 13px; }
 
 /* ---------- standing card ---------- */
-#result { padding-bottom: var(--gap); overflow: clip; transition: height .25s ease, display .25s allow-discrete; }
-#result[hidden] { height: 0; }
+#result { padding-bottom: var(--gap); overflow: clip; transition: height .25s ease; }   /* slides open; closing is covered by the cross-fade */
 @starting-style { #result { height: 0; } }
 .card {
   display: grid; align-items: center; gap: 14px 20px; padding: 18px 20px; border: 1px solid var(--line); border-left: 3px solid var(--tier); border-radius: 8px;
@@ -105,7 +108,7 @@ th { padding: 8px 16px; border-bottom: 1px solid var(--line); background: var(--
 .rank-table thead th { position: sticky; top: var(--bar); z-index: 2; }
 .rank-table th:last-child { text-align: right; }
 .rank-table td { height: 46px; padding: 0 16px; border-bottom: 1px solid var(--soft); }
-.rank-table tbody tr { position: relative; animation: fade .2s ease-out both; }
+.rank-table tbody tr { position: relative; }
 .rank-table tbody tr:last-child td { border-bottom: 0; }
 .rank-table tbody tr:hover { background: var(--raise); }
 .rank-table .rank { width: 84px; box-shadow: inset 3px 0 0 var(--tier); color: var(--mute); }
@@ -128,7 +131,7 @@ th { padding: 8px 16px; border-bottom: 1px solid var(--line); background: var(--
 #empty { margin: 0; padding: 40px 16px; text-align: center; color: var(--mute); }
 
 .pager { display: flex; align-items: center; gap: 4px; }
-.pager button { min-width: 34px; height: 34px; padding: 0 8px; border: 1px solid var(--line); border-radius: 6px; background: transparent; font-size: 14px; cursor: pointer; }
+.pager button { display: inline-grid; place-items: center; min-width: 34px; height: 34px; padding: 0 8px; border: 1px solid var(--line); border-radius: 6px; background: transparent; font-size: 14px; cursor: pointer; }
 .pager button:hover:not(:disabled) { background: var(--raise); border-color: var(--strong); }
 .pager button[aria-current] { border-color: var(--ink); background: var(--ink); color: var(--bg); font-weight: 600; }
 .pager button:disabled { opacity: .35; cursor: default; }
@@ -203,7 +206,7 @@ footer { max-width: 1400px; margin: 28px auto; padding: 0 var(--gutter); color: 
 
 /* ---------- getting around ---------- */
 .tabbar { display: none; }
-#to-top { position: fixed; right: 20px; bottom: 20px; z-index: 15; width: 40px; height: 40px; border: 1px solid var(--line); border-radius: 50%; background: var(--raise); font-size: 16px; cursor: pointer; }
+#to-top { position: fixed; right: 20px; bottom: 20px; z-index: 15; width: 40px; height: 40px; border: 1px solid var(--line); border-radius: 50%; background: var(--raise); font-size: 16px; line-height: 0; cursor: pointer; }
 #to-top:hover { border-color: var(--strong); }
 
 @media (max-width: 1080px) {
@@ -211,7 +214,8 @@ footer { max-width: 1400px; margin: 28px auto; padding: 0 var(--gutter); color: 
   .side-col { position: static; }
   body { padding-bottom: 56px; }
   .tabbar { position: fixed; inset: auto 0 0; z-index: 20; display: grid; grid-template-columns: repeat(3, 1fr); height: 52px; background: var(--bg); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); box-sizing: content-box; }
-  .tabbar a { display: grid; place-items: center; color: var(--mute); font: 600 16px/1 var(--head); letter-spacing: .03em; text-transform: uppercase; text-decoration: none; box-shadow: inset 0 2px 0 transparent; }
+  .tabbar a { display: grid; place-content: center; justify-items: center; gap: 4px; color: var(--mute); font: 600 13px/1 var(--head); letter-spacing: .03em; text-transform: uppercase; text-decoration: none; box-shadow: inset 0 2px 0 transparent; }
+  .tabbar .icon { width: 18px; height: 18px; }
   .tabbar a[aria-current] { color: var(--ink); box-shadow: inset 0 2px 0 var(--ink); }
   #to-top { display: none; }   /* the Ranking tab already goes back to the top */
 }
@@ -236,10 +240,12 @@ footer { max-width: 1400px; margin: 28px auto; padding: 0 var(--gutter); color: 
   .card-vf { text-align: left; }
   .card-vf-value { font-size: 48px; }
   .missing-player-link { order: 5; }
+  #pagination { gap: 2px; padding-inline: 6px; }   /* keeps all nine buttons on one line */
+  .pager button { min-width: 32px; padding: 0 6px; }
 }
 
 /* ---------- motion ---------- */
-@keyframes fade { from { opacity: 0; } }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .18s; }   /* the cross-fade started by swap() in dom.js */
 @keyframes grow-y { from { transform: scaleY(0); } }
 @keyframes grow-x { from { transform: scaleX(0); } }
 @keyframes card-in { from { opacity: 0; transform: translateY(6px); } }

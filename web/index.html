@@ -32,11 +32,12 @@ try{if(localStorage.getItem('theme')==='light')document.documentElement.dataset.
   </a>
   <form id="search-form" role="search">
     <label for="query" class="sr-only">Player ID or username</label>
+    <svg class="icon" aria-hidden="true"><use href="./icons.svg#search"/></svg>
     <input id="query" type="search" placeholder="Player ID or username" autocomplete="off" spellcheck="false" maxlength="64">
     <kbd title="Press / to search" aria-hidden="true">/</kbd>
     <button type="submit">Search</button>
   </form>
-  <button id="theme" type="button" class="ghost" title="Switch theme"></button>
+  <button id="theme" type="button" class="ghost"></button>
 </header>
 
 <main class="layout">
@@ -101,11 +102,11 @@ try{if(localStorage.getItem('theme')==='light')document.documentElement.dataset.
 
 <footer>Unofficial fan site.</footer>
 <nav class="tabbar" aria-label="Sections">
-  <a href="#top">Ranking</a>
-  <a href="#distribution">Distribution</a>
-  <a href="#league">Pro League</a>
+  <a href="#top"><svg class="icon" aria-hidden="true"><use href="./icons.svg#list-ordered"/></svg>Ranking</a>
+  <a href="#distribution"><svg class="icon" aria-hidden="true"><use href="./icons.svg#chart-column"/></svg>Distribution</a>
+  <a href="#league"><svg class="icon" aria-hidden="true"><use href="./icons.svg#users"/></svg>Pro League</a>
 </nav>
-<button id="to-top" type="button" aria-label="Back to top" hidden>↑</button>
+<button id="to-top" type="button" aria-label="Back to top" hidden><svg class="icon" aria-hidden="true"><use href="./icons.svg#arrow-up"/></svg></button>
 <noscript>Enable JavaScript to view rankings.</noscript>
 </body>
 </html>

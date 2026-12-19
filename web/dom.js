@@ -18,8 +18,24 @@ export function el(tag, props = {}, ...children) {
   return node;
 }
 
+// An icon from icons.svg, sized by the surrounding text.
+export function icon(name) {
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('class', 'icon');
+  svg.setAttribute('aria-hidden', 'true');
+  svg.innerHTML = `<use href="./icons.svg#${name}"/>`;
+  return svg;
+}
+
 export function scrollTo(node) {
   node.scrollIntoView({behavior: calm.matches ? 'auto' : 'smooth', block: 'start'});
+}
+
+// Makes a DOM change and brings `target`, if given, into view. Where the browser supports view transitions the old
+// page cross-fades into the new one, already scrolled; elsewhere the change is immediate and the scroll is smooth.
+export function swap(change, target) {
+  if (calm.matches || !document.startViewTransition) { change(); if (target) scrollTo(target); }
+  else document.startViewTransition(() => { change(); target?.scrollIntoView({behavior: 'instant'}); });
 }
 
 // Counts a number up to `to`, writing format(value) into the node.

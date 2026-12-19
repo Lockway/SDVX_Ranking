@@ -1,6 +1,6 @@
 // The ranking table, search, and the wiring between the panels.
 
-import {$, el, scrollTo} from './dom.js';
+import {$, el, icon, scrollTo, swap} from './dom.js';
 import {PAGE, pageCount, meta, loadMeta, getPage, findPlayers, locate} from './data.js';
 import {fmt, volforce, tierOf, emblem, teamLogo, playerLink} from './parts.js';
 import {drawCard} from './card.js';
@@ -19,19 +19,19 @@ function sync(replace) {
   if (state !== location.search) history[replace ? 'replaceState' : 'pushState'](null, '', location.pathname + state);
 }
 
-// The full ranking at page n, optionally flashing the rows of one tier.
-function showAll(n, tier = null) {
+// The full ranking at page n, optionally flashing the rows of one tier and scrolling to `target`.
+function showAll(n, tier = null, target) {
   matches = null; query = ''; $('query').value = ''; document.title = TITLE;
   page = n; focusTier = tier;
   sync();
-  return render();
+  return render(target);
 }
 
 function goPage(n) {
-  if (single()) return showAll(n);   // paging away from one player's neighbourhood returns to the full ranking
+  if (single()) return showAll(n, null, $('ranking'));   // paging away from one player's neighbourhood returns to the full ranking
   page = n; focusTier = null;
   sync();
-  return render();
+  return render($('ranking'));
 }
 
 function pager(total, current) {
@@ -39,19 +39,16 @@ function pager(total, current) {
   full.replaceChildren(); compact.replaceChildren();
   if (count < 2) return;
   const first = current === 0, last = current === count - 1;
-  const button = (text, n, label, disabled = false) => el('button', {
-    type: 'button', text, 'aria-label': label, disabled,
-    onclick: () => { goPage(n); scrollTo($('ranking')); },
-  });
-  const prev = () => button('‹', current - 1, 'Previous page', first), next = () => button('›', current + 1, 'Next page', last);
+  const button = (content, n, label, disabled = false) => el('button', {type: 'button', 'aria-label': label, disabled, onclick: () => goPage(n)}, content);
+  const prev = () => button(icon('chevron-left'), current - 1, 'Previous page', first), next = () => button(icon('chevron-right'), current + 1, 'Next page', last);
   compact.append(prev(), el('span', {text: `Page ${fmt(current + 1)} of ${fmt(count)}`}), next());
-  full.append(button('«', 0, 'First page', first), prev());
+  full.append(button(icon('chevrons-left'), 0, 'First page', first), prev());
   for (let n = Math.max(0, Math.min(current - 2, count - 5)); n < Math.min(count, Math.max(5, current + 3)); n++) {
     const b = button(fmt(n + 1), n, `Page ${n + 1}`);
     if (n === current) b.setAttribute('aria-current', 'page');
     full.append(b);
   }
-  full.append(next(), button('»', count - 1, 'Last page', last));
+  full.append(next(), button(icon('chevrons-right'), count - 1, 'Last page', last));
 }
 
 function row(r, highlight) {
@@ -79,7 +76,8 @@ function statusText(rows, player, total) {
   return `“${query}” · ${fmt(total)} players${slice}`;
 }
 
-async function render() {
+// Draws the current state; `target` is brought into view along with it.
+async function render(target) {
   const token = ++generation;
   const player = single();
   const total = matches === null ? meta.total : matches.length;
@@ -91,13 +89,15 @@ async function render() {
     else rows = matches.slice(page * PAGE, page * PAGE + PAGE);
     if (token !== generation) return;
 
-    $('rows').replaceChildren(...rows.map(r => row(r, player?.id)));
-    drawCard(player);
-    markTier(player ? meta.tiers.indexOf(tierOf(player.vf)) : -1, player?.name);
-    $('empty').hidden = total !== 0;
-    $('reset').hidden = !query;
-    $('status').textContent = statusText(rows, player, total);
-    pager(player ? meta.total : total, shown);
+    swap(() => {
+      $('rows').replaceChildren(...rows.map(r => row(r, player?.id)));
+      drawCard(player);
+      markTier(player ? meta.tiers.indexOf(tierOf(player.vf)) : -1, player?.name);
+      $('empty').hidden = total !== 0;
+      $('reset').hidden = !query;
+      $('status').textContent = statusText(rows, player, total);
+      pager(player ? meta.total : total, shown);
+    }, target);
   } catch (e) {
     if (token === generation) $('status').textContent = e.message;
   }
@@ -128,18 +128,21 @@ async function search(event, restore) {
     page = Math.max(0, Math.min(restore.page, pageCount(matches?.length ?? meta.total) - 1));
     sync(true);
   }
-  await render();
-  if (event && token === generation) scrollTo(single() ? $('result') : $('ranking'));
+  await render(event && (single() ? $('result') : $('ranking')));
 }
 
 // Dark unless the visitor chose light; index.html applies a saved choice before the first paint.
 function themeButton() {
   const root = document.documentElement, button = $('theme');
-  const label = () => { button.textContent = root.dataset.theme === 'light' ? 'Dark' : 'Light'; };
+  const other = () => root.dataset.theme === 'light' ? 'dark' : 'light';
+  const label = () => {
+    button.replaceChildren(icon(other() === 'light' ? 'sun' : 'moon'));
+    button.setAttribute('aria-label', `Switch to ${other()} theme`);
+  };
   button.onclick = () => {
-    if (root.dataset.theme === 'light') delete root.dataset.theme; else root.dataset.theme = 'light';
-    try { localStorage.setItem('theme', root.dataset.theme ?? 'dark'); } catch { /* private mode: the choice lasts for this visit */ }
-    label();
+    const theme = other();
+    swap(() => { root.dataset.theme = theme; label(); });
+    try { localStorage.setItem('theme', theme); } catch { /* private mode: the choice lasts for this visit */ }
   };
   label();
 }
@@ -164,8 +167,7 @@ try {
   await loadMeta();
   distribution(index => {
     const t = meta.tiers[index];
-    showAll(Math.floor((t.cumulative - t.count) / PAGE), index);
-    scrollTo($('ranking'));
+    showAll(Math.floor((t.cumulative - t.count) / PAGE), index, $('ranking'));
   });
   league();
   navigation();
