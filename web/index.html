@@ -1,8 +1,111 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#ffffff"><title>Volforce Ranking</title><meta name="description" content="SOUND VOLTEX player rankings by Volforce. Search by player ID or username and view the Volforce tier distribution."><meta property="og:type" content="website"><meta property="og:title" content="Volforce Ranking"><meta property="og:description" content="SOUND VOLTEX player rankings by Volforce. Search by player ID or username and view the Volforce tier distribution."><meta property="og:url" content="https://lockway.github.io/SDVX_Ranking/"><meta property="og:image" content="https://lockway.github.io/SDVX_Ranking/img/logo.png"><meta name="twitter:card" content="summary"><link rel="stylesheet" href="./style.css"><script type="module" src="./app.js"></script></head>
-<body><div id="local-warning" hidden>Open the deployed website to view rankings. For local preview, follow the README instructions.</div><script>if(location.protocol==='file:')document.getElementById('local-warning').hidden=false;</script>
-<header><a href="./" aria-label="Home"><img class="logo" src="./img/logo.png" alt="SOUND VOLTEX"></a><h1>Volforce Ranking</h1><span class="total"><strong id="total">—</strong> players</span></header>
-<main><div class="layout"><section class="panel ranking" aria-label="Player rankings">
-<form id="search-form"><label for="query" class="sr-only">ID or Username</label><input id="query" type="search" placeholder="ID or Username" autocomplete="off" maxlength="64"><button type="submit" class="primary">Search</button><button id="reset" type="button">Clear</button></form>
-<div class="result-line"><span id="status" role="status" aria-live="polite">Loading…</span><a class="missing-player-link" href="https://forms.gle/Pa77MThz4RkaiFvX7" target="_blank" rel="noopener noreferrer">I'm not on the list!<span class="sr-only"> — Open request form in a new tab</span></a></div><div class="table-wrap"><table class="rank-table"><thead><tr><th scope="col">Rank</th><th scope="col">ID</th><th scope="col">Username</th><th scope="col"><span class="sr-only">BPL team</span></th><th scope="col">Volforce</th></tr></thead><tbody id="rows"></tbody></table></div><div id="empty" hidden>No results found.</div><nav id="pagination" aria-label="Ranking pages"></nav></section>
-<div class="side"><aside class="panel distribution"><div class="panel-heading"><h2>Distribution</h2><span id="updated">Last update —</span></div><div class="view-switch" role="group" aria-label="Distribution view"><button id="numbers" aria-pressed="true">Table</button><button id="bars" aria-pressed="false">Chart</button></div><div id="distribution-table" class="table-wrap"><table><thead><tr><th scope="colgroup" colspan="2">Tier</th><th scope="col"><span class="table-heading">Players</span><span class="chart-heading" aria-hidden="true">Players →</span></th><th scope="col" class="table-stat">Cumulative</th><th scope="col" class="table-stat">Top %</th></tr></thead><tbody id="tiers"></tbody></table></div></aside><section class="panel league" aria-labelledby="league-heading"><div class="panel-heading"><h2 id="league-heading">Pro League</h2><span>Teams ordered by top Volforce</span></div><div id="league-table" class="table-wrap"><table><thead><tr><th scope="col"><span class="sr-only">Team</span></th><th scope="col">Player</th><th scope="col">Rank</th><th scope="col">Volforce</th></tr></thead><tbody id="league-rows"></tbody></table></div></section></div></div></main><noscript>Enable JavaScript to view rankings.</noscript></body></html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101114">
+<title>Volforce Ranking</title>
+<meta name="description" content="SOUND VOLTEX player rankings by Volforce. Search by player ID or username and view the Volforce tier distribution.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Volforce Ranking">
+<meta property="og:description" content="SOUND VOLTEX player rankings by Volforce. Search by player ID or username and view the Volforce tier distribution.">
+<meta property="og:url" content="https://lockway.github.io/SDVX_Ranking/">
+<meta property="og:image" content="https://lockway.github.io/SDVX_Ranking/img/logo.png">
+<meta name="twitter:card" content="summary">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="./style.css">
+<script type="module" src="./app.js"></script>
+</head>
+<body>
+<div id="local-warning" hidden>Open the deployed website to view rankings. For local preview, follow the README instructions.</div>
+<script>
+if(location.protocol==='file:')document.getElementById('local-warning').hidden=false;
+try{if(localStorage.getItem('theme')==='light')document.documentElement.dataset.theme='light';}catch{}
+</script>
+
+<header class="topbar">
+  <a class="brand" href="./" aria-label="Volforce Ranking home">
+    <img class="logo" src="./img/logo.png" alt="SOUND VOLTEX" width="400" height="166">
+    <span>Volforce Ranking</span>
+  </a>
+  <form id="search-form" role="search">
+    <label for="query" class="sr-only">Player ID or username</label>
+    <input id="query" type="search" placeholder="Player ID or username" autocomplete="off" spellcheck="false" maxlength="64">
+    <kbd title="Press / to search" aria-hidden="true">/</kbd>
+    <button type="submit">Search</button>
+  </form>
+  <button id="theme" type="button" class="ghost" title="Switch theme"></button>
+</header>
+
+<main class="layout">
+  <div class="main-col" data-tab="top">
+    <section id="result" aria-live="polite" hidden></section>
+
+    <section id="ranking" class="panel" aria-labelledby="ranking-heading">
+      <div class="panel-head">
+        <h2 id="ranking-heading">Ranking</h2>
+        <p id="status" role="status" aria-live="polite">Loading…</p>
+        <nav id="pagination-top" class="pager" aria-label="Previous and next ranking page"></nav>
+        <button id="reset" type="button" class="ghost" hidden>Show all players</button>
+        <a class="ghost missing-player-link" href="https://forms.gle/Pa77MThz4RkaiFvX7" target="_blank" rel="noopener noreferrer">I'm not on the list<span class="sr-only"> (opens the request form in a new tab)</span></a>
+      </div>
+      <div class="table-wrap">
+        <table class="rank-table">
+          <thead><tr><th scope="col">Rank</th><th scope="col">Player</th><th scope="col" class="id">ID</th><th scope="col"><span class="sr-only">BPL team</span></th><th scope="col">Volforce</th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+      <p id="empty" hidden>No player has that exact ID or username.</p>
+      <nav id="pagination" class="pager" aria-label="Ranking pages"></nav>
+    </section>
+  </div>
+
+  <aside class="side-col">
+    <section id="distribution" class="panel" aria-labelledby="distribution-heading">
+      <div class="panel-head">
+        <h2 id="distribution-heading">Distribution</h2>
+        <p id="summary"></p>
+        <div class="view-switch" role="group" aria-label="Distribution view">
+          <button id="bars" type="button" aria-pressed="true">Chart</button>
+          <button id="numbers" type="button" aria-pressed="false">Table</button>
+        </div>
+      </div>
+      <div id="eq" class="eq">
+        <div class="eq-plot">
+          <div id="eq-grid" class="eq-grid" aria-hidden="true"></div>
+          <div id="eq-bars" class="eq-bars"></div>
+        </div>
+        <div id="eq-axis" class="eq-axis" aria-hidden="true"></div>
+        <p class="eq-note">Players per tier. Select a bar to open the ranking there.</p>
+        <div id="tip" class="tip" role="status" hidden></div>
+      </div>
+      <div id="distribution-table" class="table-wrap" hidden>
+        <table class="tier-table">
+          <thead><tr><th scope="col">Tier</th><th scope="col">Players</th><th scope="col">This tier or higher</th><th scope="col">Top %</th></tr></thead>
+          <tbody id="tiers"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="league" class="panel" aria-labelledby="league-heading">
+      <div class="panel-head">
+        <h2 id="league-heading">Pro League</h2>
+        <p>Teams by best player</p>
+      </div>
+      <div id="league-cards"></div>
+    </section>
+  </aside>
+</main>
+
+<footer>Unofficial fan site.</footer>
+<nav class="tabbar" aria-label="Sections">
+  <a href="#top">Ranking</a>
+  <a href="#distribution">Distribution</a>
+  <a href="#league">Pro League</a>
+</nav>
+<button id="to-top" type="button" aria-label="Back to top" hidden>↑</button>
+<noscript>Enable JavaScript to view rankings.</noscript>
+</body>
+</html>

@@ -1,130 +1,192 @@
+// The ranking table, search, and the wiring between the panels.
+
+import {$, el, scrollTo} from './dom.js';
+import {PAGE, pageCount, meta, loadMeta, getPage, findPlayers, locate} from './data.js';
+import {fmt, volforce, tierOf, emblem, teamLogo, playerLink} from './parts.js';
+import {drawCard} from './card.js';
+import {distribution, markTier} from './distribution.js';
+import {league} from './league.js';
 import {readState, writeState} from './url.js';
-const $ = id => document.getElementById(id);
-const fmt = n => n.toLocaleString('en-US');
-let meta, page = 0, matches = null, query = '', generation = 0;
-const pages = new Map();
-async function json(url) {
-  const res = meta?.version
-    ? await fetch(`${url}?v=${encodeURIComponent(meta.version)}`)
-    : await fetch(url, {cache:'no-cache'});
-  if (!res.ok) throw Error('Unable to load data. Please try again.');
-  return res.json();
+
+const TITLE = 'Volforce Ranking';
+
+// `matches` is null for the full ranking, otherwise the players found by the search.
+let page = 0, matches = null, query = '', generation = 0, focusTier = null;
+const single = () => matches?.length === 1 ? matches[0] : null;
+
+function sync(replace) {
+  const state = writeState({query, page});
+  if (state !== location.search) history[replace ? 'replaceState' : 'pushState'](null, '', location.pathname + state);
 }
-function bucket(key) {let h=2166136261;for(let i=0;i<key.length;i++)h=Math.imul(h^key.charCodeAt(i),16777619);return(h>>>0)%256;}
-async function getPage(n) {if(pages.has(n))return pages.get(n);const data=await json(`./ranking/${n}.json`);pages.set(n,data);if(pages.size>24)pages.delete(pages.keys().next().value);return data;}
-function cell(row,text){const td=document.createElement('td');td.textContent=text;row.append(td);return td;}
-const volforce=vf=>(vf/1000).toFixed(3).padStart(6,'0');
-function volforceCell(row,vf){const td=cell(row,volforce(vf));const tier=meta.tiers.find(t=>vf>=t.min&&vf<t.max);if(tier)td.style.color=tier.color;return td;}
-function teamLogo(team){const img=document.createElement('img');img.src=`./img/bpl/${team}.png`;img.alt=`BPL team: ${team}`;img.loading='lazy';return img;}
-function profileLink(id,name){
-  const a=document.createElement('a');a.className='profile-link';
-  a.href=`https://p.eagate.573.jp/game/sdvx/vii/playdata/rival/profile.html?rival_id=${encodeURIComponent(id)}`;
-  a.target='_blank';a.rel='noopener noreferrer';a.textContent=name;
-  a.setAttribute('aria-label',`${name} (${id}) — Open profile in a new tab`);
-  return a;
+
+// The full ranking at page n, optionally flashing the rows of one tier.
+function showAll(n, tier = null) {
+  matches = null; query = ''; $('query').value = ''; document.title = TITLE;
+  page = n; focusTier = tier;
+  sync();
+  return render();
 }
-function pager(total) {
-  const count=Math.ceil(total/100);$('pagination').replaceChildren();if(count<2)return;
-  const add=(label,n,disabled=false)=>{const b=document.createElement('button');b.textContent=label;b.disabled=disabled;b.type='button';if(n===page&&/^\d+$/.test(label))b.setAttribute('aria-current','page');b.addEventListener('click',()=>{page=n;sync();render();});$('pagination').append(b);};
-  add('«',0,page===0);add('‹',page-1,page===0);
-  for(let n=Math.max(0,Math.min(page-2,count-5));n<Math.min(count,Math.max(5,page+3));n++)add(String(n+1),n);
-  add('›',page+1,page===count-1);add('»',count-1,page===count-1);
+
+function goPage(n) {
+  if (single()) return showAll(n);   // paging away from one player's neighbourhood returns to the full ranking
+  page = n; focusTier = null;
+  sync();
+  return render();
 }
+
+function pager(total, current) {
+  const count = pageCount(total), full = $('pagination'), compact = $('pagination-top');
+  full.replaceChildren(); compact.replaceChildren();
+  if (count < 2) return;
+  const first = current === 0, last = current === count - 1;
+  const button = (text, n, label, disabled = false) => el('button', {
+    type: 'button', text, 'aria-label': label, disabled,
+    onclick: () => { goPage(n); scrollTo($('ranking')); },
+  });
+  const prev = () => button('‹', current - 1, 'Previous page', first), next = () => button('›', current + 1, 'Next page', last);
+  compact.append(prev(), el('span', {text: `Page ${fmt(current + 1)} of ${fmt(count)}`}), next());
+  full.append(button('«', 0, 'First page', first), prev());
+  for (let n = Math.max(0, Math.min(current - 2, count - 5)); n < Math.min(count, Math.max(5, current + 3)); n++) {
+    const b = button(fmt(n + 1), n, `Page ${n + 1}`);
+    if (n === current) b.setAttribute('aria-current', 'page');
+    full.append(b);
+  }
+  full.append(next(), button('»', count - 1, 'Last page', last));
+}
+
+function row(r, highlight) {
+  const tier = tierOf(r.vf);
+  const tr = el('tr', {style: {'--tier': tier.color}},
+    el('td', {class: 'rank', text: fmt(r.rank)}),
+    el('td', {class: 'player'}, playerLink(r.id, r.name), el('span', {class: 'pid', text: r.id, 'aria-hidden': 'true'})),
+    el('td', {class: 'id', text: r.id}),
+    el('td', {class: 'bpl'}, r.team ? teamLogo(r.team) : ''),
+    el('td', {class: 'vf'}, emblem(tier, 24), el('span', {text: volforce(r.vf)})),
+  );
+  if (r.rank <= 3) tr.classList.add('podium', `p${r.rank}`);
+  if (r.id === highlight) { tr.classList.add('is-selected'); tr.id = 'selected-row'; }
+  if (tier === meta.tiers[focusTier]) tr.classList.add('in-tier');
+  return tr;
+}
+
+function statusText(rows, player, total) {
+  if (!rows.length) return query ? `“${query}”` : '';
+  const from = rows[0].rank, to = rows.at(-1).rank;
+  const ranks = from === to ? `rank ${fmt(from)}` : `ranks ${fmt(from)}–${fmt(to)}`;
+  if (player) return `Around ${player.name} · ${ranks}`;
+  if (matches === null) return `All players · ${ranks} of ${fmt(total)}`;
+  const slice = total > PAGE ? ` · ${fmt(page * PAGE + 1)}–${fmt(Math.min((page + 1) * PAGE, total))}` : '';
+  return `“${query}” · ${fmt(total)} players${slice}`;
+}
+
 async function render() {
-  const token=++generation;const total=matches===null?meta.total:matches.length;
-  $('status').textContent='Loading…';$('rows').replaceChildren();$('pagination').replaceChildren();$('empty').hidden=true;
+  const token = ++generation;
+  const player = single();
+  const total = matches === null ? meta.total : matches.length;
+  $('status').textContent = 'Loading…';
   try {
-    let rows=[];
-    if(matches===null){if(total)rows=await getPage(page);}else{
-      rows=matches.slice(page*100,page*100+100);
-    }
-    if(token!==generation)return;
-    const fragment=document.createDocumentFragment();
-    for(const r of rows){
-      const tr=document.createElement('tr');
-      if(r.rank<=3)tr.className='podium';
-      cell(tr,fmt(r.rank));cell(tr,r.id);
-      const name=cell(tr,'');
-      name.append(profileLink(r.id,r.name));
-      const team=cell(tr,'');
-      team.className='team-logo';
-      if(r.team)team.append(teamLogo(r.team));
-      volforceCell(tr,r.vf);
-      fragment.append(tr);
-    }
-    $('rows').replaceChildren(fragment);$('empty').hidden=total!==0;
-    $('status').textContent=`${query ? `“${query}”` : 'All players'} · ${fmt(total)} results${total?` · ${fmt(page*100+1)}–${fmt(Math.min((page+1)*100,total))}`:''}`;pager(total);
-  }catch(e){if(token===generation)$('status').textContent=e.message;}
-}
-function sync(replace){const s=writeState({query,page});if(s!==location.search)history[replace?'replaceState':'pushState'](null,'',location.pathname+s);}
-async function search(event,restore){event?.preventDefault();const token=++generation;query=restore?restore.query:$('query').value.trim().toUpperCase();if(restore)$('query').value=query;page=0;if(!restore)sync();document.title=query?`${query} · Volforce Ranking`:'Volforce Ranking';matches=null;$('pagination').replaceChildren();$('rows').replaceChildren();$('empty').hidden=true;
-  if(query){$('status').textContent='Searching…';try{const key=`e:${query}`;const shard=await json(`./search/${bucket(key)}.json`);if(token!==generation)return;matches=shard[key]??[];}catch(e){if(token===generation)$('status').textContent=e.message;return;}}
-  if(token===generation){if(restore){page=Math.max(0,Math.min(restore.page,Math.ceil((matches?.length??meta.total)/100)-1));sync(true);}render();}
-}
-function alignChart(){
-  const row=$('tiers').firstElementChild;
-  if(!row)return;
-  const count=row.querySelector('.tier-count');
-  const start=count.getBoundingClientRect().left-row.getBoundingClientRect().left;
-  $('distribution-table').style.setProperty('--bar-start',`${start+12}px`);
-}
-function distribution(){
-  const descending=[...meta.tiers].reverse();
-  const maximum=Math.max(1,...meta.tiers.map(t=>t.count));
-  for(let i=0;i<descending.length;i++){
-    const t=descending[i],tr=document.createElement('tr');
-    if(i%4===0){
-      tr.className='tier-group-start';
-      const emblem=cell(tr,'');emblem.className='tier-emblem';emblem.rowSpan=4;
-      const img=document.createElement('img');img.src=`./img/volforce/${t.icon}`;
-      img.alt=t.name.replace(/ \d+$/,'');img.loading='lazy';img.width=144;img.height=144;
-      emblem.append(img);
-    }
-    const name=cell(tr,t.name);name.className='tier-label';name.style.color=t.color;
-    const count=cell(tr,'');count.className='tier-count';
-    const value=document.createElement('span');value.className='table-value';value.textContent=fmt(t.count);count.append(value);
-    const layer=document.createElement('span');layer.className='chart-bar-layer';
-    layer.setAttribute('role','img');
-    layer.setAttribute('aria-label',`${t.name} · ${fmt(t.count)} players`);
-    const track=document.createElement('span');track.className='bar-track';
-    const bar=document.createElement('span');bar.className='bar';bar.style.width=`${t.count/maximum*100}%`;bar.style.background=t.color;
-    const chartCount=document.createElement('span');chartCount.className='bar-count';chartCount.textContent=fmt(t.count);
-    track.append(bar);layer.append(track,chartCount);count.append(layer);
-    cell(tr,fmt(t.cumulative)).className='table-stat';
-    cell(tr,meta.total?`${(t.cumulative/meta.total*100).toFixed(2)}%`:'0.00%').className='table-stat';
-    $('tiers').append(tr);
+    let rows, shown = page;
+    if (player) ({rows, n: shown} = await locate(player));
+    else if (matches === null) rows = total ? await getPage(page) : [];
+    else rows = matches.slice(page * PAGE, page * PAGE + PAGE);
+    if (token !== generation) return;
+
+    $('rows').replaceChildren(...rows.map(r => row(r, player?.id)));
+    drawCard(player);
+    markTier(player ? meta.tiers.indexOf(tierOf(player.vf)) : -1, player?.name);
+    $('empty').hidden = total !== 0;
+    $('reset').hidden = !query;
+    $('status').textContent = statusText(rows, player, total);
+    pager(player ? meta.total : total, shown);
+  } catch (e) {
+    if (token === generation) $('status').textContent = e.message;
   }
-  alignChart();
-  new ResizeObserver(alignChart).observe($('distribution-table'));
 }
-for(const id of ['numbers','bars'])$(id).addEventListener('click',()=>{
-  const numeric=id==='numbers',table=$('distribution-table');
-  const wasChart=table.classList.contains('chart-mode');
-  $('numbers').setAttribute('aria-pressed',numeric);$('bars').setAttribute('aria-pressed',!numeric);
-  table.classList.toggle('chart-mode',!numeric);
-  table.querySelector('.chart-heading').setAttribute('aria-hidden',numeric);
-  for(const stat of table.querySelectorAll('.table-stat'))stat.setAttribute('aria-hidden',!numeric);
-  alignChart();
-  if(!numeric&&!wasChart&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
-    for(const bar of table.querySelectorAll('.bar'))bar.animate([{transform:'scaleX(0)'},{transform:'scaleX(1)'}],{duration:450,easing:'ease-out'});
+
+// Runs the search in the box, or the one in `restore` ({query, page} from the address bar).
+async function search(event, restore) {
+  event?.preventDefault();
+  const token = ++generation;
+  query = restore ? restore.query : $('query').value.trim().toUpperCase();
+  if (restore) $('query').value = query;
+  page = 0; focusTier = null;
+  if (!restore) sync();
+  document.title = query ? `${query} · ${TITLE}` : TITLE;
+  matches = null;
+  if (query) {
+    $('status').textContent = 'Searching…';
+    try {
+      const found = await findPlayers(query);
+      if (token !== generation) return;
+      matches = found;
+    } catch (e) {
+      if (token === generation) $('status').textContent = e.message;
+      return;
+    }
   }
-});
-async function league(){
-  try{
-    const teams=await json('./league.json'),fragment=document.createDocumentFragment();
-    for(const t of teams)t.members.forEach((m,i)=>{
-      const tr=document.createElement('tr');
-      if(!i){
-        tr.className='league-group-start';
-        const td=cell(tr,'');td.className='league-team';td.rowSpan=t.members.length;
-        const avg=document.createElement('span');avg.textContent=`Avg ${t.average===null?'—':volforce(t.average)}`;
-        td.append(teamLogo(t.team),avg);
-      }
-      const name=cell(tr,m.name?'':m.id);name.className='league-player';
-      if(m.name){name.append(profileLink(m.id,m.name));cell(tr,fmt(m.rank));volforceCell(tr,m.vf);}else{cell(tr,'—');cell(tr,'—');}
-      fragment.append(tr);
-    });
-    $('league-rows').replaceChildren(fragment);
-  }catch(e){const p=document.createElement('div');p.id='league-error';p.textContent=e.message;$('league-table').replaceChildren(p);}
+  if (restore) {
+    page = Math.max(0, Math.min(restore.page, pageCount(matches?.length ?? meta.total) - 1));
+    sync(true);
+  }
+  await render();
+  if (event && token === generation) scrollTo(single() ? $('result') : $('ranking'));
 }
-try{meta=await json('./meta.json');$('total').textContent=fmt(meta.total);$('updated').textContent=`Last update ${meta.date}`;distribution();league();$('search-form').addEventListener('submit',search);$('reset').addEventListener('click',()=>{$('query').value='';search();});const restore=()=>search(null,readState(location.search));addEventListener('popstate',restore);restore();}catch(e){$('status').textContent=e.message;}
+
+// Dark unless the visitor chose light; index.html applies a saved choice before the first paint.
+function themeButton() {
+  const root = document.documentElement, button = $('theme');
+  const label = () => { button.textContent = root.dataset.theme === 'light' ? 'Dark' : 'Light'; };
+  button.onclick = () => {
+    if (root.dataset.theme === 'light') delete root.dataset.theme; else root.dataset.theme = 'light';
+    try { localStorage.setItem('theme', root.dataset.theme ?? 'dark'); } catch { /* private mode: the choice lasts for this visit */ }
+    label();
+  };
+  label();
+}
+
+// Getting around a long page: mark the section in view on the tab bar, and offer a way back up.
+function navigation() {
+  const tabs = [...document.querySelectorAll('.tabbar a')];
+  const spy = new IntersectionObserver(entries => {
+    for (const {isIntersecting, target} of entries) {
+      if (isIntersecting) for (const tab of tabs) tab.toggleAttribute('aria-current', tab.hash === `#${target.dataset.tab ?? target.id}`);
+    }
+  }, {rootMargin: '-45% 0px -50% 0px'});
+  for (const section of document.querySelectorAll('.main-col, #distribution, #league')) spy.observe(section);
+  const side = document.querySelector('.side-col');
+  new ResizeObserver(([{contentRect}]) => side.style.setProperty('--side-h', `${contentRect.height}px`)).observe(side);
+  addEventListener('scroll', () => { $('to-top').hidden = scrollY < 900; }, {passive: true});
+  $('to-top').onclick = () => scrollTo(document.documentElement);
+}
+
+themeButton();
+try {
+  await loadMeta();
+  distribution(index => {
+    const t = meta.tiers[index];
+    showAll(Math.floor((t.cumulative - t.count) / PAGE), index);
+    scrollTo($('ranking'));
+  });
+  league();
+  navigation();
+  $('search-form').addEventListener('submit', search);
+  $('reset').onclick = () => showAll(0);
+  // Player links open the standing card in place; modified clicks keep their browser behaviour.
+  document.addEventListener('click', e => {
+    const link = e.target.closest('a[data-player]');
+    if (!link || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    $('query').value = link.dataset.player;
+    search(e);
+  });
+  addEventListener('keydown', e => {
+    if (e.key !== '/' || e.metaKey || e.ctrlKey || e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName)) return;
+    e.preventDefault();
+    $('query').select();
+  });
+  const restore = () => search(null, readState(location.search));
+  addEventListener('popstate', restore);
+  restore();
+} catch (e) {
+  $('status').textContent = e.message;
+}
