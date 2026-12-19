@@ -1,5 +1,7 @@
 // Everything that reads the files written by scripts/build.mjs.
 
+import {t} from './i18n.js';
+
 export const PAGE = 100;
 export const pageCount = total => Math.ceil(total / PAGE);
 
@@ -7,11 +9,13 @@ export let meta;
 const pages = new Map();
 
 async function json(url) {
-  const res = meta?.version
-    ? await fetch(`${url}?v=${encodeURIComponent(meta.version)}`)
-    : await fetch(url, {cache: 'no-cache'});
-  if (!res.ok) throw Error('Unable to load data. Please try again.');
-  return res.json();
+  try {
+    const res = meta?.version
+      ? await fetch(`${url}?v=${encodeURIComponent(meta.version)}`)
+      : await fetch(url, {cache: 'no-cache'});
+    if (res.ok) return await res.json();
+  } catch { /* offline, or a broken file: reported the same way as a missing one */ }
+  throw Error(t('loadError'));
 }
 
 export async function loadMeta() {
@@ -50,12 +54,14 @@ export async function findPlayers(query) {
   return (await json(`./search/${bucket(key)}.json`))[key] ?? [];
 }
 
-// The ranking page that holds one player. Tied players share a rank, so theirs may be a page or two later.
+// The ranking page that holds one player. Tied players share the rank of the first of them, so a long tie can carry
+// a player several pages past the one their rank points to.
 export async function locate(player) {
   const first = Math.floor((player.rank - 1) / PAGE), last = pageCount(meta.total) - 1;
-  for (let n = first; n <= Math.min(first + 3, last); n++) {
+  for (let n = first; n <= last; n++) {
     const rows = await getPage(n);
     if (rows.some(r => r.id === player.id)) return {rows, n};
+    if (rows.at(-1).vf !== player.vf) break;   // the tie ends on this page, so no later page holds them
   }
   return {rows: await getPage(first), n: first};
 }
