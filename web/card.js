@@ -14,7 +14,8 @@ async function copyLink({currentTarget: button}) {
   setTimeout(() => { label.textContent = 'Copy link'; }, 2000);
 }
 
-export function drawCard(player) {
+// `onClose` runs when the card is dismissed.
+export function drawCard(player, onClose) {
   const section = $('result'), appearing = section.hidden;
   section.hidden = !player;
   if (!player) { section.replaceChildren(); return; }
@@ -46,6 +47,7 @@ export function drawCard(player) {
       el('button', {type: 'button', class: 'ghost', onclick: copyLink}, icon('link'), 'Copy link'),
       el('a', {class: 'ghost', href: profileUrl(player.id), target: '_blank', rel: 'noopener noreferrer'},
         icon('external-link'), 'e-amusement profile', el('span', {class: 'sr-only', text: ' (opens in a new tab)'})),
+      el('button', {type: 'button', class: 'ghost card-close', onclick: onClose}, icon('x'), 'Close'),
     ),
   ));
   countUp(vf, player.vf, volforce);

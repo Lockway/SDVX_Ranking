@@ -20,12 +20,21 @@ export async function loadMeta() {
 
 export const getLeague = () => json('./league.json');
 
-export async function getPage(n) {
+async function getPage(n) {
   if (pages.has(n)) return pages.get(n);
   const data = await json(`./ranking/${n}.json`);
   pages.set(n, data);
   if (pages.size > 24) pages.delete(pages.keys().next().value);
   return data;
+}
+
+// `count` consecutive ranking rows starting at position `offset` (0 is rank 1). A slice may span two page files.
+export async function getRows(offset, count) {
+  if (count <= 0) return [];
+  const first = Math.floor(offset / PAGE), last = Math.floor((offset + count - 1) / PAGE);
+  const files = await Promise.all(Array.from({length: last - first + 1}, (_, i) => getPage(first + i)));
+  const start = offset - first * PAGE;
+  return files.flat().slice(start, start + count);
 }
 
 // Search shards are keyed by an FNV-1a hash of the key, matching the build.

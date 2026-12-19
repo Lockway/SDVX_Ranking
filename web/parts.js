@@ -12,6 +12,7 @@ export const percent = (part, whole) => `${Math.max(0.01, part / whole * 100).to
 
 export const tierOf = vf => meta.tiers[tierIndex(vf, meta.tiers)];
 export const levelName = tier => tier.name.replace(/ \d+$/, '');
+export const tierSlug = tier => tier.name.toLowerCase().replace(/\s+/g, '-');   // 'Eldora 1' -> 'eldora-1', as used in the address bar
 
 export function emblem(tier, size) {
   return el('img', {class: 'emblem', src: `./img/thumb/volforce/${tier.icon.replace('.png', '.webp')}`, alt: levelName(tier), width: size, height: size, loading: 'lazy'});

@@ -33,16 +33,18 @@ function showView(chart) {
   $('distribution-table').hidden = chart;
 }
 
-// Labels one tier's bar (the searched player's), or none when index is -1.
-export function markTier(index, label) {
-  for (const bar of $('eq-bars').querySelectorAll('.eq-bar')) {
-    const on = +bar.dataset.tier === index;
-    bar.classList.toggle('is-selected', on);
-    if (on) bar.dataset.label = label; else delete bar.dataset.label;
+// Marks one tier (the filtered one, or the searched player's) in the chart and the table, and labels its bar.
+export function markTier(tier, label) {
+  const index = meta.tiers.indexOf(tier);
+  for (const button of $('distribution').querySelectorAll('[data-tier]')) {
+    const on = +button.dataset.tier === index;
+    button.classList.toggle('is-selected', on);
+    button.setAttribute('aria-pressed', on);
+    if (on) button.dataset.label = label; else delete button.dataset.label;
   }
 }
 
-// `onPick(index)` runs when a tier's bar is chosen.
+// `onPick(tier)` runs when a tier is chosen, from a bar or from the table.
 export function distribution(onPick) {
   const tiers = meta.tiers, max = Math.max(1, ...tiers.map(t => t.count));
   const step = niceStep(max), ceiling = Math.ceil(max / step) * step;
@@ -56,9 +58,9 @@ export function distribution(onPick) {
     const level = tiers.slice(first, first + SUBTIERS);
     groups.push(el('div', {class: 'eq-group'}, ...level.map((t, k) => el('button', {
       type: 'button', class: 'eq-bar', disabled: !t.count, 'data-tier': first + k,
-      'aria-label': `${t.name}: ${fmt(t.count)} players. Open the ranking at this tier.`,
+      'aria-label': `${t.name}: ${fmt(t.count)} players. Show only this tier.`,
       style: {'--h': t.count / ceiling, '--tier': t.color},
-      onclick: () => onPick(first + k),
+      onclick: () => onPick(t),
     }))));
     axis.push(el('div', {class: 'eq-level'},
       emblem(level[0], 28),
@@ -72,12 +74,12 @@ export function distribution(onPick) {
   for (const type of ['pointerover', 'focusin']) bars.addEventListener(type, e => { const bar = e.target.closest('.eq-bar'); if (bar) showTip(bar); });
   for (const type of ['pointerleave', 'focusout']) bars.addEventListener(type, () => { $('tip').hidden = true; });
 
-  $('tiers').replaceChildren(...tiers.toReversed().map(t => el('tr', {style: {'--tier': t.color}},
-    el('th', {scope: 'row'}, el('i', {class: 'swatch'}), t.name),
+  $('tiers').replaceChildren(...tiers.map((t, i) => el('tr', {style: {'--tier': t.color}},
+    el('th', {scope: 'row'}, el('button', {type: 'button', class: 'tier-pick', disabled: !t.count, 'data-tier': i, onclick: () => onPick(t)}, el('i', {class: 'swatch'}), t.name)),
     el('td', {text: fmt(t.count)}),
     el('td', {text: fmt(t.cumulative)}),
     el('td', {text: percent(t.cumulative, meta.total)}),
-  )));
+  )).reverse());
 
   $('bars').onclick = () => showView(true);
   $('numbers').onclick = () => showView(false);

@@ -102,6 +102,7 @@ h2 { margin: 0; font: 600 21px/1 var(--head); letter-spacing: .02em; text-transf
 .ends { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 16px; margin-top: 6px; font-size: 13px; color: var(--mute); }
 .ends span:last-child { color: var(--ink); }
 .card-actions { grid-area: actions; display: flex; flex-wrap: wrap; gap: 8px; }
+.card-close { margin-left: auto; }
 
 /* ---------- ranking table ---------- */
 .table-wrap { overflow-x: auto; }
@@ -130,7 +131,6 @@ th { padding: 8px 16px; border-bottom: 1px solid var(--line); background: var(--
 .rank-table .vf span { vertical-align: middle; font-size: 16px; font-weight: 600; color: var(--tier-ink); }
 .rank-table tr.is-selected, .rank-table tr.is-selected:hover { background: color-mix(in oklab, var(--tier) 24%, var(--panel)); }
 .rank-table tr.is-selected .rank { box-shadow: inset 5px 0 0 var(--tier-ink); color: var(--ink); }
-.rank-table tbody tr.in-tier { animation: flash 1.6s ease-out both; }
 #empty { margin: 0; padding: 40px 16px; text-align: center; color: var(--mute); }
 
 .pager { display: flex; align-items: center; gap: 4px; }
@@ -184,6 +184,9 @@ th { padding: 8px 16px; border-bottom: 1px solid var(--line); background: var(--
 .tier-table thead th { white-space: normal; }
 .tier-table tbody th { background: none; font-weight: 500; color: var(--ink); }
 .tier-table tbody tr:last-child > * { border-bottom: 0; }
+.tier-pick { padding: 0; border: 0; background: none; font: inherit; color: inherit; cursor: pointer; }
+.tier-pick:hover:not(:disabled), .tier-pick.is-selected { text-decoration: underline; text-underline-offset: 3px; }
+.tier-table tr:has(.is-selected) { background: var(--raise); }
 .swatch { display: inline-block; width: 10px; height: 10px; margin-right: 8px; border-radius: 2px; background: var(--tier-fill); }
 
 /* ---------- pro league ---------- */
@@ -253,7 +256,6 @@ th { padding: 8px 16px; border-bottom: 1px solid var(--line); background: var(--
 @keyframes grow-y { from { transform: scaleY(0); } }
 @keyframes grow-x { from { transform: scaleX(0); } }
 @keyframes card-in { from { opacity: 0; transform: translateY(6px); } }
-@keyframes flash { from { background-color: color-mix(in oklab, var(--tier) 40%, transparent); } to { background-color: transparent; } }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }

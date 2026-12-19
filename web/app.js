@@ -1,8 +1,8 @@
 // The ranking table, search, and the wiring between the panels.
 
 import {$, el, icon, scrollTo, swap} from './dom.js';
-import {PAGE, pageCount, meta, loadMeta, getPage, findPlayers, locate} from './data.js';
-import {fmt, volforce, tierOf, emblem, teamLogo, playerLink} from './parts.js';
+import {PAGE, pageCount, meta, loadMeta, getRows, findPlayers, locate} from './data.js';
+import {fmt, volforce, tierOf, tierSlug, emblem, teamLogo, playerLink} from './parts.js';
 import {drawCard} from './card.js';
 import {distribution, markTier} from './distribution.js';
 import {league} from './league.js';
@@ -10,26 +10,28 @@ import {readState, writeState} from './url.js';
 
 const TITLE = 'Volforce Ranking';
 
-// `matches` is null for the full ranking, otherwise the players found by the search.
-let page = 0, matches = null, query = '', generation = 0, focusTier = null;
+// One of three views: a search (`matches` holds what it found), one tier (`tier`, an entry of meta.tiers), or the full ranking.
+let page = 0, matches = null, query = '', tier = null, generation = 0;
 const single = () => matches?.length === 1 ? matches[0] : null;
+const title = () => [query || tier?.name, TITLE].filter(Boolean).join(' · ');
 
 function sync(replace) {
-  const state = writeState({query, page});
+  const state = writeState({query, tier: tier && tierSlug(tier), page});
   if (state !== location.search) history[replace ? 'replaceState' : 'pushState'](null, '', location.pathname + state);
 }
 
-// The full ranking at page n, optionally flashing the rows of one tier and scrolling to `target`.
-function showAll(n, tier = null, target) {
-  matches = null; query = ''; $('query').value = ''; document.title = TITLE;
-  page = n; focusTier = tier;
+// Page n of the full ranking, or of one tier when `only` is given, scrolled to `target`.
+function show(n, only = null, target) {
+  matches = null; query = ''; $('query').value = '';
+  tier = only; page = n;
+  document.title = title();
   sync();
   return render(target);
 }
 
 function goPage(n) {
-  if (single()) return showAll(n, null, $('ranking'));   // paging away from one player's neighbourhood returns to the full ranking
-  page = n; focusTier = null;
+  if (single()) return show(n, null, $('ranking'));   // paging away from one player's neighbourhood returns to the full ranking
+  page = n;
   sync();
   return render($('ranking'));
 }
@@ -62,7 +64,6 @@ function row(r, highlight) {
   );
   if (r.rank <= 3) tr.classList.add('podium', `p${r.rank}`);
   if (r.id === highlight) { tr.classList.add('is-selected'); tr.id = 'selected-row'; }
-  if (tier === meta.tiers[focusTier]) tr.classList.add('in-tier');
   return tr;
 }
 
@@ -71,30 +72,30 @@ function statusText(rows, player, total) {
   const from = rows[0].rank, to = rows.at(-1).rank;
   const ranks = from === to ? `rank ${fmt(from)}` : `ranks ${fmt(from)}–${fmt(to)}`;
   if (player) return `Around ${player.name} · ${ranks}`;
-  if (matches === null) return `${fmt(total)} players · ${ranks}`;
+  if (!matches) return `${tier ? `${tier.name} · ` : ''}${fmt(total)} players · ${ranks}`;
   const slice = total > PAGE ? ` · ${fmt(page * PAGE + 1)}–${fmt(Math.min((page + 1) * PAGE, total))}` : '';
   return `“${query}” · ${fmt(total)} players${slice}`;
 }
 
-// Draws the current state; `target` is brought into view along with it.
+// Draws the current view; `target` is brought into view along with it.
 async function render(target) {
   const token = ++generation;
   const player = single();
-  const total = matches === null ? meta.total : matches.length;
+  const total = matches ? matches.length : tier ? tier.count : meta.total;
   $('status').textContent = 'Loading…';
   try {
     let rows, shown = page;
     if (player) ({rows, n: shown} = await locate(player));
-    else if (matches === null) rows = total ? await getPage(page) : [];
-    else rows = matches.slice(page * PAGE, page * PAGE + PAGE);
+    else if (matches) rows = matches.slice(page * PAGE, page * PAGE + PAGE);
+    else rows = await getRows((tier ? tier.cumulative - tier.count : 0) + page * PAGE, Math.min(PAGE, total - page * PAGE));
     if (token !== generation) return;
 
     swap(() => {
       $('rows').replaceChildren(...rows.map(r => row(r, player?.id)));
-      drawCard(player);
-      markTier(player ? meta.tiers.indexOf(tierOf(player.vf)) : -1, player?.name);
+      drawCard(player, () => show(shown));   // closing keeps the ranking where it is
+      markTier(player ? tierOf(player.vf) : tier, player?.name ?? tier?.name);
       $('empty').hidden = total !== 0;
-      $('reset').hidden = !query;
+      $('reset').hidden = !query && !tier;
       $('status').textContent = statusText(rows, player, total);
       pager(player ? meta.total : total, shown);
     }, target);
@@ -103,15 +104,16 @@ async function render(target) {
   }
 }
 
-// Runs the search in the box, or the one in `restore` ({query, page} from the address bar).
+// Runs the search in the box, or restores the view in `restore` ({query, tier, page} from the address bar).
 async function search(event, restore) {
   event?.preventDefault();
   const token = ++generation;
   query = restore ? restore.query : $('query').value.trim().toUpperCase();
   if (restore) $('query').value = query;
-  page = 0; focusTier = null;
+  tier = restore && !query ? meta.tiers.find(t => tierSlug(t) === restore.tier) ?? null : null;
+  page = 0;
   if (!restore) sync();
-  document.title = query ? `${query} · ${TITLE}` : TITLE;
+  document.title = title();
   matches = null;
   if (query) {
     $('status').textContent = 'Searching…';
@@ -125,7 +127,7 @@ async function search(event, restore) {
     }
   }
   if (restore) {
-    page = Math.max(0, Math.min(restore.page, pageCount(matches?.length ?? meta.total) - 1));
+    page = Math.max(0, Math.min(restore.page, pageCount(matches?.length ?? tier?.count ?? meta.total) - 1));
     sync(true);
   }
   await render(event && (single() ? $('result') : $('ranking')));
@@ -165,14 +167,12 @@ function navigation() {
 themeButton();
 try {
   await loadMeta();
-  distribution(index => {
-    const t = meta.tiers[index];
-    showAll(Math.floor((t.cumulative - t.count) / PAGE), index, $('ranking'));
-  });
+  // Choosing a tier shows only its players; choosing it again goes back to everyone.
+  distribution(picked => show(0, picked === tier ? null : picked, $('ranking')));
   league();
   navigation();
   $('search-form').addEventListener('submit', search);
-  $('reset').onclick = () => showAll(0);
+  $('reset').onclick = () => show(0);
   // Player links open the standing card in place; modified clicks keep their browser behaviour.
   document.addEventListener('click', e => {
     const link = e.target.closest('a[data-player]');
