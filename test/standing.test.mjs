@@ -17,8 +17,8 @@ test('standing: tier, progress through it, and gap to the next tier', () => {
 });
 
 test('standing: a tier starts at its own minimum', () => {
-  const s = standing(10500, tiers);
-  assert.equal(s.tier.name, 'Top 1');
+  const s = standing(10000, tiers);
+  assert.equal(s.tier.name, 'Mid 1');
   assert.equal(s.progress, 0);
 });
 
@@ -26,6 +26,12 @@ test('standing: the highest tier has no next tier and no gap', () => {
   const s = standing(23378, tiers);
   assert.equal(s.next, null);
   assert.equal(s.gap, 0);
+});
+
+// The game's top class has no upper bound (Imperial is "20.000~"), so there is nothing to make progress towards.
+test('standing: the highest tier counts as complete', () => {
+  assert.equal(standing(23378, tiers).progress, 1);
+  assert.equal(standing(10500, tiers).progress, 1);
 });
 
 test('tierIndex: the tier whose range holds a Volforce, or -1 outside every range', () => {

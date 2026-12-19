@@ -9,7 +9,7 @@ export function standing(vf, tiers) {
   const tier = tiers[index], next = tiers[index + 1] ?? null;
   return {
     tier, next,
-    progress: (vf - tier.min) / (tier.max - tier.min),
+    progress: next ? (vf - tier.min) / (tier.max - tier.min) : 1,   // the top class has no upper bound in the game
     gap: next ? next.min - vf : 0,
   };
 }
