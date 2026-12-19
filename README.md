@@ -26,7 +26,8 @@ npm test       # run the tests
 ## Translations
 
 Interface text lives in `web/lang/`: `en.js` is the reference, and `ja.js` and `ko.js` have exactly the same keys.
-Player names, IDs and tier names are not translated.
+Names from the game are never translated: SOUND VOLTEX, VOLFORCE, the class names (Sienna … Imperial),
+e-amusement, BEMANI PRO LEAGUE (BPL), and player names and IDs.
 
 - A message is a string with `{named}` placeholders, or plural forms keyed by
   [`Intl.PluralRules`](https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Intl/PluralRules) category (`one`, `other`).

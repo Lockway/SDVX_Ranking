@@ -1,5 +1,7 @@
 // English, the reference catalog: every other language has exactly these keys and placeholders (test/i18n.test.mjs).
 // A message is a string, or plural forms keyed by Intl.PluralRules category ("one", "other", …).
+// Names from the game are written the way the game writes them, in every language: SOUND VOLTEX, VOLFORCE, the class
+// names (Sienna … Imperial), e-amusement and BEMANI PRO LEAGUE (BPL). Player names and IDs are never translated either.
 
 export default {
   siteName: 'Volforce Ranking',
@@ -72,7 +74,6 @@ export default {
   showTier: '{tier}: {players}. Show only this tier.',
   updated: 'updated {date}',
 
-  proLeague: 'Pro League',
   teamsByBest: 'Teams by best player',
   average: 'Average',
   fanSite: 'Unofficial fan site.',
