@@ -40,6 +40,15 @@ export function prepare(rows, levels) {
 export function searchKeys(record) {
   return new Set([record.id, record.name].map(s => `e:${s.toUpperCase()}`));
 }
+export function league(teams, records) {
+  const byId = new Map(records.map(r => [r.id, r])), groups = new Map();
+  for (const [id, team] of teams) { if (!groups.has(team)) groups.set(team, []); groups.get(team).push(id); }
+  return [...groups].map(([team, ids]) => {
+    const ranked = ids.filter(id => byId.has(id)).map(id => { const {name, vf, rank} = byId.get(id); return {id, name, vf, rank}; }).sort((a, b) => b.vf - a.vf || a.id.localeCompare(b.id));
+    const members = [...ranked, ...ids.filter(id => !byId.has(id)).sort().map(id => ({id}))];
+    return {team, average: ranked.length ? Math.round(ranked.reduce((s, m) => s + m.vf, 0) / ranked.length) : null, members};
+  }).sort((a, b) => (a.average === null) - (b.average === null) || b.members[0].vf - a.members[0].vf || b.average - a.average || a.team.localeCompare(b.team));
+}
 export async function build(root = process.cwd()) {
   const rankingDir = path.join(root,'data','ranking');
   const files = (await readdir(rankingDir)).filter(f => /^\d{4}-\d{2}-\d{2}\.csv$/.test(f) && !isNaN(Date.parse(f.slice(0,10))) && new Date(f.slice(0,10)).toISOString().slice(0,10) === f.slice(0,10)).sort();
@@ -73,6 +82,7 @@ export async function build(root = process.cwd()) {
   for (let i = 0; i < shards.length; i++) await save(`search/${i}.json`, shards[i]);
   const version = process.env.GITHUB_SHA || String(Date.now());
   await save('meta.json',{version,date:latest.slice(0,10),total:records.length,pageSize:100,tiers});
+  await save('league.json',league(teams,records));
   await writeFile(path.join(out,'.nojekyll'),'');
   console.log(`${latest}: ${records.length.toLocaleString()}명, ${Math.ceil(records.length/100)}페이지 생성 → dist`);
 }

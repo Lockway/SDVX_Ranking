@@ -12,6 +12,16 @@ async function json(url) {
 function bucket(key) {let h=2166136261;for(let i=0;i<key.length;i++)h=Math.imul(h^key.charCodeAt(i),16777619);return(h>>>0)%256;}
 async function getPage(n) {if(pages.has(n))return pages.get(n);const data=await json(`./ranking/${n}.json`);pages.set(n,data);if(pages.size>24)pages.delete(pages.keys().next().value);return data;}
 function cell(row,text){const td=document.createElement('td');td.textContent=text;row.append(td);return td;}
+const volforce=vf=>(vf/1000).toFixed(3).padStart(6,'0');
+function volforceCell(row,vf){const td=cell(row,volforce(vf));const tier=meta.tiers.find(t=>vf>=t.min&&vf<t.max);if(tier)td.style.color=tier.color;return td;}
+function teamLogo(team){const img=document.createElement('img');img.src=`./img/bpl/${team}.png`;img.alt=`BPL team: ${team}`;img.loading='lazy';return img;}
+function profileLink(id,name){
+  const a=document.createElement('a');a.className='profile-link';
+  a.href=`https://p.eagate.573.jp/game/sdvx/vii/playdata/rival/profile.html?rival_id=${encodeURIComponent(id)}`;
+  a.target='_blank';a.rel='noopener noreferrer';a.textContent=name;
+  a.setAttribute('aria-label',`${name} (${id}) — Open profile in a new tab`);
+  return a;
+}
 function pager(total) {
   const count=Math.ceil(total/100);$('pagination').replaceChildren();if(count<2)return;
   const add=(label,n,disabled=false)=>{const b=document.createElement('button');b.textContent=label;b.disabled=disabled;b.type='button';if(n===page&&/^\d+$/.test(label))b.setAttribute('aria-current','page');b.addEventListener('click',()=>{page=n;render();});$('pagination').append(b);};
@@ -34,26 +44,11 @@ async function render() {
       if(r.rank<=3)tr.className='podium';
       cell(tr,fmt(r.rank));cell(tr,r.id);
       const name=cell(tr,'');
-      const profile=document.createElement('a');
-      profile.className='profile-link';
-      profile.href=`https://p.eagate.573.jp/game/sdvx/vii/playdata/rival/profile.html?rival_id=${encodeURIComponent(r.id)}`;
-      profile.target='_blank';
-      profile.rel='noopener noreferrer';
-      profile.textContent=r.name;
-      profile.setAttribute('aria-label',`${r.name} (${r.id}) — Open profile in a new tab`);
-      name.append(profile);
+      name.append(profileLink(r.id,r.name));
       const team=cell(tr,'');
       team.className='team-logo';
-      if(r.team){
-        const logo=document.createElement('img');
-        logo.src=`./img/bpl/${r.team}.png`;
-        logo.alt=`BPL team: ${r.team}`;
-        logo.loading='lazy';
-        team.append(logo);
-      }
-      const volforce=cell(tr,(r.vf/1000).toFixed(3).padStart(6,'0'));
-      const tier=meta.tiers.find(t=>r.vf>=t.min&&r.vf<t.max);
-      if(tier)volforce.style.color=tier.color;
+      if(r.team)team.append(teamLogo(r.team));
+      volforceCell(tr,r.vf);
       fragment.append(tr);
     }
     $('rows').replaceChildren(fragment);$('empty').hidden=total!==0;
@@ -112,4 +107,22 @@ for(const id of ['numbers','bars'])$(id).addEventListener('click',()=>{
     for(const bar of table.querySelectorAll('.bar'))bar.animate([{transform:'scaleX(0)'},{transform:'scaleX(1)'}],{duration:450,easing:'ease-out'});
   }
 });
-try{meta=await json('./meta.json');$('total').textContent=fmt(meta.total);$('updated').textContent=`Last update ${meta.date}`;distribution();$('search-form').addEventListener('submit',search);$('reset').addEventListener('click',()=>{$('query').value='';search();});await render();}catch(e){$('status').textContent=e.message;}
+async function league(){
+  try{
+    const teams=await json('./league.json'),fragment=document.createDocumentFragment();
+    for(const t of teams)t.members.forEach((m,i)=>{
+      const tr=document.createElement('tr');
+      if(!i){
+        tr.className='league-group-start';
+        const td=cell(tr,'');td.className='league-team';td.rowSpan=t.members.length;
+        const avg=document.createElement('span');avg.textContent=`Avg ${t.average===null?'—':volforce(t.average)}`;
+        td.append(teamLogo(t.team),avg);
+      }
+      const name=cell(tr,m.name?'':m.id);name.className='league-player';
+      if(m.name){name.append(profileLink(m.id,m.name));cell(tr,fmt(m.rank));volforceCell(tr,m.vf);}else{cell(tr,'—');cell(tr,'—');}
+      fragment.append(tr);
+    });
+    $('league-rows').replaceChildren(fragment);
+  }catch(e){const p=document.createElement('div');p.id='league-error';p.textContent=e.message;$('league-table').replaceChildren(p);}
+}
+try{meta=await json('./meta.json');$('total').textContent=fmt(meta.total);$('updated').textContent=`Last update ${meta.date}`;distribution();league();$('search-form').addEventListener('submit',search);$('reset').addEventListener('click',()=>{$('query').value='';search();});await render();}catch(e){$('status').textContent=e.message;}
