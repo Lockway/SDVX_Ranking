@@ -2,6 +2,7 @@
 
 import {$, el, icon} from './dom.js';
 import {getLeague} from './data.js';
+import {t} from './i18n.js';
 import {fmt, volforce, tierOf, teamLogo, playerLink} from './parts.js';
 
 function member(m) {
@@ -13,18 +14,22 @@ function member(m) {
   );
 }
 
+let teams;   // league.json, read once
+
+// Draws the teams in the current language, keeping open the one that was open.
 export async function league() {
+  const box = $('league-cards'), open = box.querySelector('details[open]')?.dataset.team;
   try {
-    const teams = await getLeague();
-    $('league-cards').replaceChildren(...teams.map(t => el('details', {class: 'team', name: 'team'},
+    teams ??= await getLeague();
+    box.replaceChildren(...teams.map(team => el('details', {class: 'team', name: 'team', 'data-team': team.team, open: team.team === open},
       el('summary', {},
-        teamLogo(t.team),
-        el('div', {class: 'team-avg'}, el('span', {class: 'label', text: 'Average'}), el('strong', {text: t.average === null ? '—' : volforce(t.average)})),
+        teamLogo(team.team),
+        el('div', {class: 'team-avg'}, el('span', {class: 'label', text: t('average')}), el('strong', {text: team.average === null ? '—' : volforce(team.average)})),
         icon('chevron-down'),
       ),
-      el('ol', {}, ...t.members.map(member)),
+      el('ol', {}, ...team.members.map(member)),
     )));
   } catch (e) {
-    $('league-cards').replaceChildren(el('p', {id: 'league-error', text: e.message}));
+    box.replaceChildren(el('p', {id: 'league-error', text: e.message}));
   }
 }

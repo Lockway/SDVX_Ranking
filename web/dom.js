@@ -31,11 +31,12 @@ export function scrollTo(node) {
   node.scrollIntoView({behavior: calm.matches ? 'auto' : 'smooth', block: 'start'});
 }
 
-// Makes a DOM change and brings `target`, if given, into view. Where the browser supports view transitions the old
+// Makes a DOM change and brings `target`, if given, into view: a node, or a function that finds it once the change is made. Where the browser supports view transitions the old
 // page cross-fades into the new one, already scrolled; elsewhere the change is immediate and the scroll is smooth.
 export function swap(change, target) {
-  if (calm.matches || !document.startViewTransition) { change(); if (target) scrollTo(target); }
-  else document.startViewTransition(() => { change(); target?.scrollIntoView({behavior: 'instant'}); })
+  const find = () => typeof target === 'function' ? target() : target;
+  if (calm.matches || !document.startViewTransition) { change(); const node = find(); if (node) scrollTo(node); }
+  else document.startViewTransition(() => { change(); find()?.scrollIntoView({behavior: 'instant'}); })
     .ready.catch(() => {});   // a newer change may cut this fade short; the change itself still happens
 }
 

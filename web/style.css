@@ -19,6 +19,16 @@
   interpolate-size: allow-keywords;   /* lets heights animate to and from auto where the browser supports it */
   color-scheme: dark;   /* picks the second value of every light-dark() above */
 }
+/* Barlow has no Japanese or Korean glyphs: those fall through to each system's own UI font, while digits stay in Barlow. */
+:root:lang(ja) {
+  --head: 'Barlow Condensed', 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Yu Gothic UI', Meiryo, sans-serif;
+  --body: 'Barlow', 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Yu Gothic UI', Meiryo, system-ui, sans-serif;
+}
+:root:lang(ko) {
+  --head: 'Barlow Condensed', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+  --body: 'Barlow', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif;
+  word-break: keep-all;   /* Korean wraps between words, not inside them */
+}
 :root[data-theme="light"] { color-scheme: light; }
 
 /* Any element given a tier colour also gets a version that reads on the page background. */
@@ -35,6 +45,11 @@ img { max-width: 100%; }
 a { color: inherit; }
 button, input { font: inherit; color: inherit; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* Until a Japanese or Korean page is translated (see index.html), it stays hidden rather than flash English. */
+.translating body { opacity: 0; animation: reveal 0s 2s forwards; }
+body { transition: opacity .2s ease; }
+@keyframes reveal { to { opacity: 1; } }
+[tabindex="-1"]:focus { outline: none; }   /* headings that take focus after a control disappears */
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .label { font-size: 12px; color: var(--mute); }
 .emblem { object-fit: contain; }
@@ -51,12 +66,32 @@ button, input { font: inherit; color: inherit; }
 
 /* ---------- top bar ---------- */
 .topbar { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 16px 24px; height: var(--bar); padding: 0 var(--gutter); background: var(--bg); border-bottom: 1px solid var(--line); }
-.brand { display: flex; align-items: center; gap: 10px; text-decoration: none; font: 600 20px/1 var(--head); letter-spacing: .02em; text-transform: uppercase; white-space: nowrap; }
+.brand { flex-shrink: 0; display: flex; align-items: center; gap: 10px; text-decoration: none; font: 600 20px/1 var(--head); letter-spacing: .02em; text-transform: uppercase; white-space: nowrap; }
 .logo { height: 36px; width: auto; }
-#theme { margin-left: auto; padding: 8px; line-height: 0; }
+#theme { padding: 8px; line-height: 0; }
+/* ---------- picker (picker.js): a button and a popover menu that fades and drops in like the cards ---------- */
+.picker { margin-left: auto; }
+.picker > button { display: flex; align-items: center; gap: 6px; height: 36px; padding: 0 10px; font-size: 14px; }
+.picker > button .icon { margin: 0; color: var(--mute); }
+.picker .chevron { transition: rotate .18s ease; }
+.picker > button[aria-expanded="true"] .chevron { rotate: 180deg; }
+.picker-menu {
+  position: fixed; inset: auto; margin: 0; min-width: 168px; padding: 4px;
+  border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--ink);
+  box-shadow: 0 12px 32px rgb(0 0 0 / .28);
+  opacity: 0; translate: 0 -6px; transform-origin: top right;
+  transition: opacity .18s ease, translate .18s ease, overlay .18s allow-discrete, display .18s allow-discrete;
+}
+.picker-menu:popover-open { opacity: 1; translate: 0; }
+@starting-style { .picker-menu:popover-open { opacity: 0; translate: 0 -6px; } }
+.picker-menu [role="menuitemradio"] { display: flex; align-items: center; justify-content: space-between; gap: 16px; width: 100%; padding: 8px 10px; border: 0; border-radius: 5px; background: none; color: var(--ink); font: 500 14px var(--body); text-align: left; cursor: pointer; }
+.picker-menu [role="menuitemradio"]:hover, .picker-menu [role="menuitemradio"]:focus-visible { background: var(--raise); outline: none; }
+.picker-menu [role="menuitemradio"] .icon { margin: 0; color: var(--accent); visibility: hidden; }
+.picker-menu [aria-checked="true"] { font-weight: 600; }
+.picker-menu [aria-checked="true"] .icon { visibility: visible; }
 #theme .icon { width: 18px; height: 18px; margin: 0; }
 #search-form > .icon { margin-left: 12px; color: var(--mute); }
-#search-form { flex: 0 1 480px; display: flex; align-items: center; height: 36px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); }
+#search-form { flex: 0 1 480px; min-width: 0; display: flex; align-items: center; height: 36px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); }
 #search-form:focus-within { border-color: var(--accent); }
 #query { flex: 1; min-width: 0; height: 100%; padding: 0 10px; border: 0; outline: 0; background: transparent; }
 #query:not(:placeholder-shown) { text-transform: uppercase; }
@@ -143,6 +178,12 @@ th { padding: 8px 16px; border-bottom: 1px solid var(--line); background: var(--
 .pager span { padding: 0 6px; font-size: 13px; color: var(--mute); white-space: nowrap; }
 #pagination { flex-wrap: wrap; justify-content: center; padding: 14px 12px; border-top: 1px solid var(--line); }
 #pagination:empty { display: none; }
+.jump { display: flex; align-items: center; gap: 8px; margin-left: 16px; }
+.jump label { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--mute); white-space: nowrap; }
+.jump input { width: 92px; height: 34px; padding: 0 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); color: var(--ink); font: inherit; font-size: 14px; }
+.jump input:focus { border-color: var(--accent); outline: none; }
+.jump .ghost { height: 34px; }
+#selected-row { scroll-margin: calc(var(--bar) + 96px) 0 96px; }   /* clear of the sticky bar and table head, with rows around it */
 
 /* ---------- distribution ---------- */
 .view-switch { display: inline-flex; margin-left: auto; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
@@ -230,13 +271,17 @@ th { padding: 8px 16px; border-bottom: 1px solid var(--line); background: var(--
   #to-top { display: none; }   /* the Ranking tab already goes back to the top */
 }
 
-@media (max-width: 640px) {
-  :root { --bar: 96px; --gap: 12px; }
+/* Search moves to its own row before it can crowd the site name (the Japanese name is the widest). */
+@media (max-width: 860px) {
+  :root { --bar: 96px; }
   .topbar { flex-wrap: wrap; align-content: center; gap: 8px; }
-  #search-form { order: 1; }
+  #search-form { order: 1; flex: 1 1 100%; }
+}
+
+@media (max-width: 640px) {
+  :root { --gap: 12px; }
   .brand { font-size: 18px; }
   .logo { height: 30px; }
-  #search-form { flex: 1 1 100%; }
   .rank-table td, th { padding-inline: 10px; }
   .rank-table .rank { width: 62px; }
   .rank-table .id, .rank-table .vf .emblem { display: none; }
@@ -251,6 +296,10 @@ th { padding: 8px 16px; border-bottom: 1px solid var(--line); background: var(--
   .card-vf-value { font-size: 48px; }
   #pagination { gap: 2px; padding-inline: 6px; }   /* keeps all nine buttons on one line */
   .pager button { min-width: 32px; padding: 0 6px; }
+  .jump { flex-basis: 100%; justify-content: center; margin: 10px 0 0; }
+  /* icon only, so the brand, language and theme always share one row */
+  .picker > button { padding: 0 9px; }
+  .picker-value, .picker .chevron { display: none; }
 }
 
 /* ---------- motion ---------- */
