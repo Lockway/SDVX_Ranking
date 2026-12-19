@@ -1,3 +1,4 @@
+import {readState, writeState} from './url.js';
 const $ = id => document.getElementById(id);
 const fmt = n => n.toLocaleString('en-US');
 let meta, page = 0, matches = null, query = '', generation = 0;
@@ -24,7 +25,7 @@ function profileLink(id,name){
 }
 function pager(total) {
   const count=Math.ceil(total/100);$('pagination').replaceChildren();if(count<2)return;
-  const add=(label,n,disabled=false)=>{const b=document.createElement('button');b.textContent=label;b.disabled=disabled;b.type='button';if(n===page&&/^\d+$/.test(label))b.setAttribute('aria-current','page');b.addEventListener('click',()=>{page=n;render();});$('pagination').append(b);};
+  const add=(label,n,disabled=false)=>{const b=document.createElement('button');b.textContent=label;b.disabled=disabled;b.type='button';if(n===page&&/^\d+$/.test(label))b.setAttribute('aria-current','page');b.addEventListener('click',()=>{page=n;sync();render();});$('pagination').append(b);};
   add('«',0,page===0);add('‹',page-1,page===0);
   for(let n=Math.max(0,Math.min(page-2,count-5));n<Math.min(count,Math.max(5,page+3));n++)add(String(n+1),n);
   add('›',page+1,page===count-1);add('»',count-1,page===count-1);
@@ -55,9 +56,10 @@ async function render() {
     $('status').textContent=`${query ? `“${query}”` : 'All players'} · ${fmt(total)} results${total?` · ${fmt(page*100+1)}–${fmt(Math.min((page+1)*100,total))}`:''}`;pager(total);
   }catch(e){if(token===generation)$('status').textContent=e.message;}
 }
-async function search(event){event?.preventDefault();const token=++generation;query=$('query').value.trim().toUpperCase();page=0;matches=null;$('pagination').replaceChildren();$('rows').replaceChildren();$('empty').hidden=true;
+function sync(replace){const s=writeState({query,page});if(s!==location.search)history[replace?'replaceState':'pushState'](null,'',location.pathname+s);}
+async function search(event,restore){event?.preventDefault();const token=++generation;query=restore?restore.query:$('query').value.trim().toUpperCase();if(restore)$('query').value=query;page=0;if(!restore)sync();document.title=query?`${query} · Volforce Ranking`:'Volforce Ranking';matches=null;$('pagination').replaceChildren();$('rows').replaceChildren();$('empty').hidden=true;
   if(query){$('status').textContent='Searching…';try{const key=`e:${query}`;const shard=await json(`./search/${bucket(key)}.json`);if(token!==generation)return;matches=shard[key]??[];}catch(e){if(token===generation)$('status').textContent=e.message;return;}}
-  if(token===generation)render();
+  if(token===generation){if(restore){page=Math.max(0,Math.min(restore.page,Math.ceil((matches?.length??meta.total)/100)-1));sync(true);}render();}
 }
 function alignChart(){
   const row=$('tiers').firstElementChild;
@@ -125,4 +127,4 @@ async function league(){
     $('league-rows').replaceChildren(fragment);
   }catch(e){const p=document.createElement('div');p.id='league-error';p.textContent=e.message;$('league-table').replaceChildren(p);}
 }
-try{meta=await json('./meta.json');$('total').textContent=fmt(meta.total);$('updated').textContent=`Last update ${meta.date}`;distribution();league();$('search-form').addEventListener('submit',search);$('reset').addEventListener('click',()=>{$('query').value='';search();});await render();}catch(e){$('status').textContent=e.message;}
+try{meta=await json('./meta.json');$('total').textContent=fmt(meta.total);$('updated').textContent=`Last update ${meta.date}`;distribution();league();$('search-form').addEventListener('submit',search);$('reset').addEventListener('click',()=>{$('query').value='';search();});const restore=()=>search(null,readState(location.search));addEventListener('popstate',restore);restore();}catch(e){$('status').textContent=e.message;}
