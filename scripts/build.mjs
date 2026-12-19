@@ -71,7 +71,8 @@ export async function build(root = process.cwd()) {
   const shards = Array.from({length:256},()=>Object.create(null));
   records.forEach(r => { for (const key of searchKeys(r)) (shards[bucket(key)][key] ??= []).push(r); });
   for (let i = 0; i < shards.length; i++) await save(`search/${i}.json`, shards[i]);
-  await save('meta.json',{date:latest.slice(0,10),total:records.length,pageSize:100,tiers});
+  const version = process.env.GITHUB_SHA || String(Date.now());
+  await save('meta.json',{version,date:latest.slice(0,10),total:records.length,pageSize:100,tiers});
   await writeFile(path.join(out,'.nojekyll'),'');
   console.log(`${latest}: ${records.length.toLocaleString()}명, ${Math.ceil(records.length/100)}페이지 생성 → dist`);
 }

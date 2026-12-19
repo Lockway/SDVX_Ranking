@@ -2,7 +2,13 @@ const $ = id => document.getElementById(id);
 const fmt = n => n.toLocaleString('en-US');
 let meta, page = 0, matches = null, query = '', generation = 0;
 const pages = new Map();
-async function json(url) {const res = await fetch(url); if (!res.ok) throw Error('Unable to load data. Please try again.'); return res.json();}
+async function json(url) {
+  const res = meta?.version
+    ? await fetch(`${url}?v=${encodeURIComponent(meta.version)}`)
+    : await fetch(url, {cache:'no-cache'});
+  if (!res.ok) throw Error('Unable to load data. Please try again.');
+  return res.json();
+}
 function bucket(key) {let h=2166136261;for(let i=0;i<key.length;i++)h=Math.imul(h^key.charCodeAt(i),16777619);return(h>>>0)%256;}
 async function getPage(n) {if(pages.has(n))return pages.get(n);const data=await json(`./ranking/${n}.json`);pages.set(n,data);if(pages.size>24)pages.delete(pages.keys().next().value);return data;}
 function cell(row,text){const td=document.createElement('td');td.textContent=text;row.append(td);return td;}
