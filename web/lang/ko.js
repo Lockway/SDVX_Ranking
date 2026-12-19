@@ -72,7 +72,7 @@ export default {
   showTier: '{tier}: {players}. 이 등급만 보기.',
   updated: '{date} 업데이트',
 
-  teamsByBest: '팀 내 최고 VOLFORCE 순',
+  teamsByVolforce: 'VOLFORCE 순',
   average: '평균',
   fanSite: '비공식 팬 사이트입니다.',
 };

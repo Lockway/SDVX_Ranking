@@ -71,7 +71,7 @@ export default {
   showTier: '{tier}: {players}。このクラスだけを表示します。',
   updated: '{date} 更新',
 
-  teamsByBest: 'チーム内最高VOLFORCE順',
+  teamsByVolforce: 'VOLFORCE順',
   average: '平均',
   fanSite: '非公式のファンサイトです。',
 };

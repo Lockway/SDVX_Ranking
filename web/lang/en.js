@@ -74,7 +74,7 @@ export default {
   showTier: '{tier}: {players}. Show only this tier.',
   updated: 'updated {date}',
 
-  teamsByBest: 'Teams by best player',
+  teamsByVolforce: 'Teams by Volforce',
   average: 'Average',
   fanSite: 'Unofficial fan site.',
 };
