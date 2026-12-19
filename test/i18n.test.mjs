@@ -6,7 +6,7 @@ import ja from '../web/lang/ja.js';
 import ko from '../web/lang/ko.js';
 
 const catalogs = {en, ja, ko};
-const forms = message => typeof message === 'string' ? [message] : Object.values(message);
+const forms = message => (typeof message === 'string' ? [message] : Object.values(message));
 const placeholders = message => [...new Set(forms(message).flatMap(text => text.match(/\{\w+\}/g) ?? []))].sort();
 
 test('pickLanguage: a saved choice wins', () => {
@@ -31,7 +31,8 @@ test('format: fills named placeholders, in any order', () => {
 });
 
 test('format: picks the plural form for the count', () => {
-  const players = {one: '{n} player', other: '{n} players'}, english = new Intl.PluralRules('en');
+  const players = {one: '{n} player', other: '{n} players'},
+    english = new Intl.PluralRules('en');
   assert.equal(format(players, {count: 1, n: '1'}, english), '1 player');
   assert.equal(format(players, {count: 32, n: '32'}, english), '32 players');
   assert.equal(format({other: '{n}人'}, {count: 1, n: '1'}, new Intl.PluralRules('ja')), '1人');
@@ -60,7 +61,8 @@ for (const [code, catalog] of Object.entries(catalogs)) {
 
 test('useLanguage: the last language asked for wins, however long the others take to load', async () => {
   const {useLanguage, t} = await import('../web/i18n.js');
-  const slow = useLanguage('ja'), fast = useLanguage('en');
+  const slow = useLanguage('ja'),
+    fast = useLanguage('en');
   await Promise.all([slow, fast]);
   assert.equal(t('search'), 'Search');
 });

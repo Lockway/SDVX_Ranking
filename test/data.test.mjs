@@ -4,8 +4,10 @@ import {getRows, loadMeta, locate} from '../web/data.js';
 
 // 1,000 players in page files of 100. The first 300 have distinct Volforce, so row n is rank n + 1;
 // the other 700 are tied at 0.000 and all share rank 301, which spreads one rank over pages 3 to 9.
-const TOTAL = 1000, DISTINCT = 300;
-const player = i => i < DISTINCT ? {id: `P${i}`, vf: 100000 - i, rank: i + 1} : {id: `P${i}`, vf: 0, rank: DISTINCT + 1};
+const TOTAL = 1000,
+  DISTINCT = 300;
+const player = i =>
+  i < DISTINCT ? {id: `P${i}`, vf: 100000 - i, rank: i + 1} : {id: `P${i}`, vf: 0, rank: DISTINCT + 1};
 globalThis.fetch = async url => {
   if (url.includes('meta.json')) return {ok: true, json: async () => ({version: 'test', total: TOTAL})};
   const page = +/ranking\/(\d+)\.json/.exec(url)[1];

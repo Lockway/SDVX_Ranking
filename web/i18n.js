@@ -7,7 +7,9 @@ export const LANGUAGES = {en: 'English', ja: '日本語', ko: '한국어'};
 const KEY = 'lang';
 
 export let lang = 'en';
-let catalog = en, plurals = new Intl.PluralRules('en'), requested = 'en';
+let catalog = en,
+  plurals = new Intl.PluralRules('en'),
+  requested = 'en';
 
 // A saved choice, else the first browser language we have (region ignored), else English.
 export function pickLanguage(saved, preferred = []) {
@@ -20,12 +22,18 @@ export function pickLanguage(saved, preferred = []) {
 }
 
 // A message is a string, or plural forms keyed by Intl.PluralRules category; `count` chooses the form.
-const choose = (message, count, rules) => typeof message === 'string' ? message : message[rules.select(count)] ?? message.other;
+const choose = (message, count, rules) =>
+  typeof message === 'string' ? message : (message[rules.select(count)] ?? message.other);
 
 // Splits a message around its {placeholders}, filling each from `values`. Values may be DOM nodes.
-const fill = (text, values = {}) => text.split(/\{(\w+)\}/).map((part, i) => i % 2 ? values[part] ?? `{${part}}` : part).filter(part => part !== '');
+const fill = (text, values = {}) =>
+  text
+    .split(/\{(\w+)\}/)
+    .map((part, i) => (i % 2 ? (values[part] ?? `{${part}}`) : part))
+    .filter(part => part !== '');
 
-export const format = (message, values = {}, rules = plurals) => fill(choose(message, values.count, rules), values).join('');
+export const format = (message, values = {}, rules = plurals) =>
+  fill(choose(message, values.count, rules), values).join('');
 
 const message = key => catalog[key] ?? en[key];
 export const t = (key, values) => format(message(key), values);
@@ -45,12 +53,20 @@ export async function useLanguage(code) {
 
 export function savedLanguage() {
   let saved = null;
-  try { saved = localStorage.getItem(KEY); } catch { /* storage blocked: use the browser's languages */ }
+  try {
+    saved = localStorage.getItem(KEY);
+  } catch {
+    /* storage blocked: use the browser's languages */
+  }
   return pickLanguage(saved, navigator.languages);
 }
 
 export function saveLanguage(code) {
-  try { localStorage.setItem(KEY, code); } catch { /* private mode: the choice lasts for this visit */ }
+  try {
+    localStorage.setItem(KEY, code);
+  } catch {
+    /* private mode: the choice lasts for this visit */
+  }
 }
 
 // Text written in index.html: data-i18n="key" sets the text, data-i18n-attr="attribute:key …" sets attributes.

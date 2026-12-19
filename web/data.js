@@ -14,7 +14,9 @@ async function json(url) {
       ? await fetch(`${url}?v=${encodeURIComponent(meta.version)}`)
       : await fetch(url, {cache: 'no-cache'});
     if (res.ok) return await res.json();
-  } catch { /* offline, or a broken file: reported the same way as a missing one */ }
+  } catch {
+    /* offline, or a broken file: reported the same way as a missing one */
+  }
   throw Error(t('loadError'));
 }
 
@@ -35,7 +37,8 @@ async function getPage(n) {
 // `count` consecutive ranking rows starting at position `offset` (0 is rank 1). A slice may span two page files.
 export async function getRows(offset, count) {
   if (count <= 0) return [];
-  const first = Math.floor(offset / PAGE), last = Math.floor((offset + count - 1) / PAGE);
+  const first = Math.floor(offset / PAGE),
+    last = Math.floor((offset + count - 1) / PAGE);
   const files = await Promise.all(Array.from({length: last - first + 1}, (_, i) => getPage(first + i)));
   const start = offset - first * PAGE;
   return files.flat().slice(start, start + count);
@@ -57,11 +60,12 @@ export async function findPlayers(query) {
 // The ranking page that holds one player. Tied players share the rank of the first of them, so a long tie can carry
 // a player several pages past the one their rank points to.
 export async function locate(player) {
-  const first = Math.floor((player.rank - 1) / PAGE), last = pageCount(meta.total) - 1;
+  const first = Math.floor((player.rank - 1) / PAGE),
+    last = pageCount(meta.total) - 1;
   for (let n = first; n <= last; n++) {
     const rows = await getPage(n);
     if (rows.some(r => r.id === player.id)) return {rows, n};
-    if (rows.at(-1).vf !== player.vf) break;   // the tie ends on this page, so no later page holds them
+    if (rows.at(-1).vf !== player.vf) break; // the tie ends on this page, so no later page holds them
   }
   return {rows: await getPage(first), n: first};
 }

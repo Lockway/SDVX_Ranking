@@ -1,6 +1,7 @@
 // The view kept in the address bar: a search or a tier filter, and the page within it.
 export function readState(search) {
-  const params = new URLSearchParams(search), raw = params.get('page') ?? '';
+  const params = new URLSearchParams(search),
+    raw = params.get('page') ?? '';
   return {
     query: (params.get('q') ?? '').trim().toUpperCase(),
     tier: (params.get('tier') ?? '').trim().toLowerCase(),

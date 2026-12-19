@@ -8,12 +8,29 @@ import {el, icon} from './dom.js';
 
 // `choices` are {value, text, lang}; `onPick(value)` runs when one is chosen. Returns a function that marks the current value.
 export function picker(root, choices, onPick) {
-  const button = root.querySelector('button'), list = root.querySelector('[popover]'), shown = root.querySelector('.picker-value');
-  const close = () => { if (list.matches(':popover-open')) list.hidePopover(); };
-  const items = choices.map(({value, text, lang}) => el('button', {
-    type: 'button', role: 'menuitemradio', lang, 'data-value': value,
-    onclick: () => { close(); onPick(value); },
-  }, el('span', {text}), icon('check')));
+  const button = root.querySelector('button'),
+    list = root.querySelector('[popover]'),
+    shown = root.querySelector('.picker-value');
+  const close = () => {
+    if (list.matches(':popover-open')) list.hidePopover();
+  };
+  const items = choices.map(({value, text, lang}) =>
+    el(
+      'button',
+      {
+        type: 'button',
+        role: 'menuitemradio',
+        lang,
+        'data-value': value,
+        onclick: () => {
+          close();
+          onPick(value);
+        },
+      },
+      el('span', {text}),
+      icon('check'),
+    ),
+  );
   list.replaceChildren(...items);
 
   // Opens under the button, right edges aligned, with the current choice focused.
@@ -27,10 +44,13 @@ export function picker(root, choices, onPick) {
     items.find(item => item.getAttribute('aria-checked') === 'true')?.focus();
   });
   button.addEventListener('keydown', e => {
-    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); list.showPopover(); }
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      list.showPopover();
+    }
   });
   list.addEventListener('keydown', e => {
-    if (e.key === 'Tab') return close();   // focus returns to the button, then moves on from there
+    if (e.key === 'Tab') return close(); // focus returns to the button, then moves on from there
     const at = items.indexOf(document.activeElement);
     const to = {ArrowDown: at + 1, ArrowUp: at - 1, Home: 0, End: -1}[e.key];
     if (to === undefined) return;

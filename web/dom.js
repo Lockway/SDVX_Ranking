@@ -34,15 +34,26 @@ export function scrollTo(node) {
 // Makes a DOM change and brings `target`, if given, into view: a node, or a function that finds it once the change is made. Where the browser supports view transitions the old
 // page cross-fades into the new one, already scrolled; elsewhere the change is immediate and the scroll is smooth.
 export function swap(change, target) {
-  const find = () => typeof target === 'function' ? target() : target;
-  if (calm.matches || !document.startViewTransition) { change(); const node = find(); if (node) scrollTo(node); }
-  else document.startViewTransition(() => { change(); find()?.scrollIntoView({behavior: 'instant'}); })
-    .ready.catch(() => {});   // a newer change may cut this fade short; the change itself still happens
+  const find = () => (typeof target === 'function' ? target() : target);
+  if (calm.matches || !document.startViewTransition) {
+    change();
+    const node = find();
+    if (node) scrollTo(node);
+  } else
+    document
+      .startViewTransition(() => {
+        change();
+        find()?.scrollIntoView({behavior: 'instant'});
+      })
+      .ready.catch(() => {}); // a newer change may cut this fade short; the change itself still happens
 }
 
 // Counts a number up to `to`, writing format(value) into the node.
 export function countUp(node, to, format, duration = 700) {
-  if (calm.matches) { node.textContent = format(to); return; }
+  if (calm.matches) {
+    node.textContent = format(to);
+    return;
+  }
   const start = performance.now();
   const tick = now => {
     const t = Math.min(1, (now - start) / duration);
