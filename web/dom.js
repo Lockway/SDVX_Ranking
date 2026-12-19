@@ -35,7 +35,8 @@ export function scrollTo(node) {
 // page cross-fades into the new one, already scrolled; elsewhere the change is immediate and the scroll is smooth.
 export function swap(change, target) {
   if (calm.matches || !document.startViewTransition) { change(); if (target) scrollTo(target); }
-  else document.startViewTransition(() => { change(); target?.scrollIntoView({behavior: 'instant'}); });
+  else document.startViewTransition(() => { change(); target?.scrollIntoView({behavior: 'instant'}); })
+    .ready.catch(() => {});   // a newer change may cut this fade short; the change itself still happens
 }
 
 // Counts a number up to `to`, writing format(value) into the node.

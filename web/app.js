@@ -6,6 +6,7 @@ import {fmt, volforce, tierOf, tierSlug, emblem, teamLogo, playerLink} from './p
 import {drawCard} from './card.js';
 import {distribution, markTier} from './distribution.js';
 import {league} from './league.js';
+import {drawPinned} from './pinned.js';
 import {readState, writeState} from './url.js';
 
 const TITLE = 'Volforce Ranking';
@@ -170,6 +171,7 @@ try {
   // Choosing a tier shows only its players; choosing it again goes back to everyone.
   distribution(picked => show(0, picked === tier ? null : picked, $('ranking')));
   league();
+  drawPinned();
   navigation();
   $('search-form').addEventListener('submit', search);
   $('reset').onclick = () => show(0);

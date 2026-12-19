@@ -46,6 +46,11 @@ button, input { font: inherit; color: inherit; }
 
 .ghost { display: inline-block; padding: 6px 12px; border: 1px solid var(--line); border-radius: 6px; background: transparent; font-size: 13px; font-weight: 500; line-height: 1.4; text-decoration: none; cursor: pointer; white-space: nowrap; }
 .ghost:hover { border-color: var(--strong); background: var(--raise); }
+.ghost[aria-pressed="true"] { border-color: var(--ink); background: var(--ink); color: var(--bg); }
+.ghost:disabled { opacity: .45; cursor: default; }
+.icon-button { display: grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 6px; background: none; color: var(--mute); cursor: pointer; }
+.icon-button:hover { background: color-mix(in oklab, var(--ink) 12%, transparent); color: var(--ink); }
+.tag { padding: 1px 6px; border-radius: 3px; background: var(--ink); color: var(--bg); font: 600 12px/1.5 var(--head); letter-spacing: .04em; text-transform: uppercase; }
 
 /* ---------- top bar ---------- */
 .topbar { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 16px 24px; height: var(--bar); padding: 0 var(--gutter); background: var(--bg); border-bottom: 1px solid var(--line); }
@@ -77,11 +82,22 @@ h2 { margin: 0; font: 600 21px/1 var(--head); letter-spacing: .02em; text-transf
 .panel-foot a { color: var(--ink); text-underline-offset: 3px; }
 .panel-foot .icon { margin-left: 5px; }
 
+/* ---------- pinned players ---------- */
+#pinned { margin-bottom: var(--gap); }
+#pinned-list { margin: 0; padding: 0; list-style: none; }
+.pin { display: grid; grid-template-columns: 72px minmax(0, 1fr) auto 104px 28px; align-items: center; gap: 12px; min-height: 44px; padding: 0 10px 0 16px; border-top: 1px solid var(--soft); box-shadow: inset 3px 0 0 var(--tier, transparent); }
+.pin:first-child { border-top: 0; }
+.pin.is-me { background: color-mix(in oklab, var(--tier) 14%, var(--panel)); }
+.pin-name { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.pin-gap { color: var(--mute); font-size: 13px; white-space: nowrap; }
+.pin .vf { text-align: right; font-weight: 600; color: var(--tier-ink); white-space: nowrap; }
+.pin .vf .emblem { margin-right: 8px; vertical-align: middle; }
+
 /* ---------- standing card ---------- */
 #result { padding-bottom: var(--gap); overflow: clip; transition: height .25s ease; }   /* slides open; closing is covered by the cross-fade */
 @starting-style { #result { height: 0; } }
 .card {
-  display: grid; align-items: center; gap: 14px 20px; padding: 18px 20px; border: 1px solid var(--line); border-left: 3px solid var(--tier); border-radius: 8px;
+  position: relative; display: grid; align-items: center; gap: 14px 20px; padding: 18px 20px; border: 1px solid var(--line); border-left: 3px solid var(--tier); border-radius: 8px;
   grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "emblem who vf" "progress progress progress" "actions actions actions";
   background: color-mix(in oklab, var(--tier) 9%, var(--panel));
 }
@@ -102,7 +118,7 @@ h2 { margin: 0; font: 600 21px/1 var(--head); letter-spacing: .02em; text-transf
 .ends { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 16px; margin-top: 6px; font-size: 13px; color: var(--mute); }
 .ends span:last-child { color: var(--ink); }
 .card-actions { grid-area: actions; display: flex; flex-wrap: wrap; gap: 8px; }
-.card-close { margin-left: auto; }
+.card-close { position: absolute; top: 6px; right: 6px; }
 
 /* ---------- ranking table ---------- */
 .table-wrap { overflow-x: auto; }
@@ -204,7 +220,7 @@ th { padding: 8px 16px; border-bottom: 1px solid var(--line); background: var(--
 .team-avg strong { display: block; font-size: 16px; font-weight: 600; }
 .team ol { margin: 0; padding: 0 16px 8px; list-style: none; }
 .team li { display: grid; grid-template-columns: 56px 1fr auto; align-items: center; gap: 10px; height: 34px; border-top: 1px solid var(--soft); }
-.team .rank { font-size: 13px; color: var(--mute); }
+.team .rank, .pin .rank { font-size: 13px; color: var(--mute); }
 .team .player-link { font-size: 17px; }
 .team .vf { font-weight: 600; color: var(--tier-ink, var(--mute)); }
 .team .unranked { color: var(--mute); font-size: 13px; }
@@ -242,6 +258,8 @@ th { padding: 8px 16px; border-bottom: 1px solid var(--line); background: var(--
   .rank-table .bpl, .rank-table .vf { width: auto; }
   .rank-table .bpl { padding-inline: 0; }
   .plate img { height: 14px; }
+  .pin { grid-template-columns: minmax(0, 1fr) auto auto 28px; gap: 10px; padding-inline: 12px 6px; }
+  .pin .rank, .pin .vf .emblem { display: none; }
   .card { grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "emblem who" "vf vf" "progress progress" "actions actions"; }
   .card-emblem .emblem { width: 60px; height: 60px; }
   .card h2 { font-size: 30px; }

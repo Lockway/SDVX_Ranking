@@ -3,6 +3,7 @@
 import {$, el, icon, scrollTo, countUp} from './dom.js';
 import {meta} from './data.js';
 import {fmt, volforce, percent, emblem, teamLogo} from './parts.js';
+import {pinButtons} from './pinned.js';
 import {standing} from './standing.js';
 
 const profileUrl = id => `https://p.eagate.573.jp/game/sdvx/vii/playdata/rival/profile.html?rival_id=${encodeURIComponent(id)}`;
@@ -33,7 +34,7 @@ export function drawCard(player, onClose) {
         el('span', {}, el('b', {text: `Top ${percent(player.rank, meta.total)}`})),
       ),
     ),
-    el('div', {class: 'card-vf'}, el('span', {class: 'label', text: 'Volforce'}), vf),
+    el('div', {class: 'card-vf'}, el('span', {class: 'sr-only', text: 'Volforce '}), vf),
     el('div', {class: 'card-progress'},
       el('div', {class: 'track', role: 'img', 'aria-label': `${Math.round(s.progress * 100)}% of the way through ${s.tier.name}`},
         el('div', {class: 'fill', style: {'--p': s.progress}})),
@@ -43,12 +44,13 @@ export function drawCard(player, onClose) {
       ),
     ),
     el('div', {class: 'card-actions'},
+      ...pinButtons(player.id),
       el('button', {type: 'button', class: 'ghost', onclick: () => scrollTo($('selected-row') ?? $('ranking'))}, icon('arrow-down'), 'See in ranking'),
       el('button', {type: 'button', class: 'ghost', onclick: copyLink}, icon('link'), 'Copy link'),
       el('a', {class: 'ghost', href: profileUrl(player.id), target: '_blank', rel: 'noopener noreferrer'},
         icon('external-link'), 'e-amusement profile', el('span', {class: 'sr-only', text: ' (opens in a new tab)'})),
-      el('button', {type: 'button', class: 'ghost card-close', onclick: onClose}, icon('x'), 'Close'),
     ),
+    el('button', {type: 'button', class: 'icon-button card-close', 'aria-label': 'Close', onclick: onClose}, icon('x')),
   ));
   countUp(vf, player.vf, volforce);
 }
