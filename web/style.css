@@ -65,7 +65,7 @@ kbd { margin-right: 8px; padding: 0 6px; border: 1px solid var(--line); border-r
 #search-form button:hover { background: color-mix(in oklab, var(--raise), var(--ink) 8%); }
 
 /* ---------- layout ---------- */
-.layout { display: grid; grid-template-columns: minmax(0, 1fr) 420px; align-items: start; gap: var(--gap); max-width: 1400px; margin: var(--gap) auto 0; padding: 0 var(--gutter); }
+.layout { display: grid; grid-template-columns: minmax(0, 1fr) 420px; align-items: start; gap: var(--gap); max-width: 1400px; margin: var(--gap) auto; padding: 0 var(--gutter); }
 .main-col { min-width: 0; }
 /* Stays in view while the ranking scrolls. If it is taller than the window it scrolls along until its end shows, then stays. app.js keeps --side-h. */
 .side-col { position: sticky; top: min(calc(var(--bar) + var(--gap)), calc(100vh - var(--side-h, 0px) - var(--gap))); display: grid; gap: var(--gap); }
@@ -207,7 +207,7 @@ th { padding: 8px 16px; border-bottom: 1px solid var(--line); background: var(--
 .team .unranked { color: var(--mute); font-size: 13px; }
 #league-error { margin: 0; padding: 16px; color: var(--mute); }
 
-footer { max-width: 1400px; margin: 28px auto; padding: 0 var(--gutter); color: var(--mute); font-size: 13px; }
+.site-note { margin: 0; padding: 0 2px; color: var(--mute); font-size: 13px; }   /* ends the side column, so it is also the last line on phones */
 
 /* ---------- getting around ---------- */
 .tabbar { display: none; }
