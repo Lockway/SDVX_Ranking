@@ -3,7 +3,6 @@
 import {$, el, icon, scrollTo, countUp} from './dom.js';
 import {meta} from './data.js';
 import {fmt, volforce, percent, emblem, teamLogo} from './parts.js';
-import {pinButtons} from './pinned.js';
 import {standing} from './standing.js';
 
 const profileUrl = id => `https://p.eagate.573.jp/game/sdvx/vii/playdata/rival/profile.html?rival_id=${encodeURIComponent(id)}`;
@@ -44,7 +43,6 @@ export function drawCard(player, onClose) {
       ),
     ),
     el('div', {class: 'card-actions'},
-      ...pinButtons(player.id),
       el('button', {type: 'button', class: 'ghost', onclick: () => scrollTo($('selected-row') ?? $('ranking'))}, icon('arrow-down'), 'See in ranking'),
       el('button', {type: 'button', class: 'ghost', onclick: copyLink}, icon('link'), 'Copy link'),
       el('a', {class: 'ghost', href: profileUrl(player.id), target: '_blank', rel: 'noopener noreferrer'},
