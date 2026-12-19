@@ -25,6 +25,9 @@ npm test       # run the tests
 
 ## Translations
 
+The Japanese and Korean text are drafts that have not yet been reviewed by native speakers. If something reads oddly or
+uses the wrong game term, please open an issue or edit the file directly.
+
 Interface text lives in `web/lang/`: `en.js` is the reference, and `ja.js` and `ko.js` have exactly the same keys.
 Names from the game are never translated: SOUND VOLTEX, VOLFORCE, the class names (Sienna … Imperial),
 e-amusement, BEMANI PRO LEAGUE (BPL), and player names and IDs.
