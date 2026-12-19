@@ -1,1 +1,18 @@
-{"name":"volforce-ranking","private":true,"type":"module","scripts":{"build":"node scripts/build.mjs","dev":"node scripts/build.mjs && node scripts/serve.mjs","test":"node --test"},"engines":{"node":">=22"}}
+{
+  "name": "volforce-ranking",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "dev": "node scripts/build.mjs && node scripts/serve.mjs",
+    "test": "node --test",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "devDependencies": {
+    "prettier": "3.10.3"
+  }
+}

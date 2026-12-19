@@ -16,12 +16,18 @@ The data date is shown under the distribution chart.
 
 ## Run locally
 
-Requires Node.js 22 or later. There are no dependencies to install.
+Requires Node.js 22 or later. The site itself has no dependencies; `npm install` only adds Prettier for formatting.
 
 ```sh
-npm run dev    # build into dist/ and serve it at http://127.0.0.1:4173
-npm test       # run the tests
+npm install            # once, for Prettier
+npm run dev            # build into dist/ and serve it at http://127.0.0.1:4173
+npm test               # run the tests
+npm run format         # format every file with Prettier
+npm run format:check   # what CI runs: fails if a file is not formatted
 ```
+
+Every push and pull request runs the format check, the tests and the build (`.github/workflows/ci.yml`).
+The editor settings in `.editorconfig` and the line endings in `.gitattributes` keep files consistent on every platform.
 
 ## Translations
 
