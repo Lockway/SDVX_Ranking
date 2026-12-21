@@ -46,6 +46,10 @@
   .mobile-nav button:hover{background:var(--hover-bg)}
 }
 
+.view-switch{flex-wrap:wrap;align-items:center}
+.exclude-sienna{display:flex;align-items:center;gap:6px;margin-left:auto;min-height:28px;font-size:12px;cursor:pointer}
+.exclude-sienna input{margin:0;accent-color:var(--accent);cursor:pointer}
+
 /* One emblem spans the four subdivisions of each tier. */
 #distribution-table{overflow-x:auto}
 #distribution-table table{min-width:520px}

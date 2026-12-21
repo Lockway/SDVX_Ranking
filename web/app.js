@@ -87,7 +87,8 @@ function alignChart(){
 }
 function distribution(){
   const descending=[...meta.tiers].reverse();
-  const maximum=Math.max(1,...meta.tiers.map(t=>t.count));
+  const filter=$('exclude-sienna');
+  const rows=[];
   for(let i=0;i<descending.length;i++){
     const t=descending[i],tr=document.createElement('tr');
     if(i%4===0){
@@ -104,14 +105,32 @@ function distribution(){
     layer.setAttribute('role','img');
     layer.setAttribute('aria-label',`${t.name} · ${fmt(t.count)} players`);
     const track=document.createElement('span');track.className='bar-track';
-    const bar=document.createElement('span');bar.className='bar';bar.style.width=`${t.count/maximum*100}%`;bar.style.background=t.color;
+    const bar=document.createElement('span');bar.className='bar';bar.style.background=t.color;
     const chartCount=document.createElement('span');chartCount.className='bar-count';chartCount.textContent=fmt(t.count);
     track.append(bar);layer.append(track,chartCount);count.append(layer);
     cell(tr,fmt(t.cumulative)).className='table-stat';
-    cell(tr,meta.total?`${(t.cumulative/meta.total*100).toFixed(2)}%`:'0.00%').className='table-stat';
+    const percent=cell(tr,'');percent.className='table-stat';
+    rows.push({t,tr,bar,percent});
     $('tiers').append(tr);
   }
-  alignChart();
+  function updateDistribution(){
+    let total=0,maximum=1;
+    for(const {t,tr} of rows){
+      tr.hidden=filter.checked&&t.name.startsWith('Sienna ');
+      if(tr.hidden)continue;
+      total+=t.count;
+      maximum=Math.max(maximum,t.count);
+    }
+    // Sienna is the lowest tier, so higher tiers keep their cumulative counts.
+    for(const {t,tr,bar,percent} of rows){
+      if(tr.hidden)continue;
+      percent.textContent=total?`${(t.cumulative/total*100).toFixed(2)}%`:'0.00%';
+      bar.style.width=`${t.count/maximum*100}%`;
+    }
+    alignChart();
+  }
+  filter.addEventListener('change',updateDistribution);
+  updateDistribution();
   new ResizeObserver(alignChart).observe($('distribution-table'));
 }
 for(const id of ['numbers','bars'])$(id).addEventListener('click',()=>{
