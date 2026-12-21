@@ -82,7 +82,8 @@ function alignChart(){
   if(!row||!row.getClientRects().length)return;
   const count=row.querySelector('.tier-count');
   const start=count.getBoundingClientRect().left-row.getBoundingClientRect().left;
-  $('distribution-table').style.setProperty('--bar-start',`${start+12}px`);
+  const padding=parseFloat(getComputedStyle(count).paddingLeft);
+  $('distribution-table').style.setProperty('--bar-start',`${start+padding}px`);
 }
 function distribution(){
   const descending=[...meta.tiers].reverse();

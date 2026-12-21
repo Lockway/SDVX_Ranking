@@ -55,7 +55,18 @@
 #distribution-table .tier-group-start td{border-top:1px solid #cdd2d8}
 #distribution-table .tier-group-start:first-child td{border-top:0}
 @media(max-width:1150px){.layout{grid-template-columns:1fr}}
-@media(max-width:600px){#distribution-table table{min-width:460px}#distribution-table td{padding-right:8px}#distribution-table .tier-emblem{width:140px;min-width:140px;padding:14px 6px}.tier-emblem img{width:128px;height:128px}}
+@media(max-width:600px){
+  #distribution-table{--icon-size:clamp(44px,calc(50vw - 116px),112px)}
+  #distribution-table table{min-width:0}
+  #distribution-table th,#distribution-table td{padding-inline:4px}
+  #distribution-table .tier-label{padding-left:6px}
+  #distribution-table .tier-emblem{width:calc(var(--icon-size) + 8px);min-width:0;padding:0 4px}
+  .tier-emblem img{width:var(--icon-size);height:var(--icon-size)}
+}
+@media(max-width:359px){
+  #distribution-table th,#distribution-table td{padding-inline:2px}
+  #distribution-table .tier-label{padding-left:4px}
+}
 
 
 /* Both views share the same table geometry; chart marks never affect layout. */
@@ -70,4 +81,7 @@
 .bar-track{display:block;height:22px;border-left:1px solid #aaa;background:repeating-linear-gradient(to right,transparent 0,transparent calc(25% - 1px),#eceef0 calc(25% - 1px),#eceef0 25%)}
 .bar{display:block;height:100%;border-radius:0 2px 2px 0;transform-origin:left center}
 .bar-count{text-align:right;font-variant-numeric:tabular-nums}
-@media(max-width:600px){#distribution-table.chart-mode .chart-bar-layer{right:8px}#distribution-table .chart-heading{padding-right:8px}}
+@media(max-width:600px){
+  #distribution-table.chart-mode .chart-bar-layer{right:4px;grid-template-columns:minmax(0,1fr) 42px;gap:4px}
+  #distribution-table .chart-heading{padding-right:4px}
+}
