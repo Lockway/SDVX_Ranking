@@ -87,6 +87,9 @@
 #distribution-table.chart-mode .chart-bar-layer{display:grid;position:absolute;left:var(--bar-start);right:12px;top:0;bottom:0;grid-template-columns:minmax(0,1fr) 58px;gap:10px;align-items:center;margin:0;padding:0;border:0;border-radius:0;background:none;font:inherit;color:#202428}
 .bar-track{display:block;height:22px;border-left:1px solid #aaa;background:repeating-linear-gradient(to right,transparent 0,transparent calc(25% - 1px),#eceef0 calc(25% - 1px),#eceef0 25%)}
 .bar{display:block;height:100%;border-radius:0 2px 2px 0;transform-origin:left center}
+@media(prefers-reduced-motion:no-preference){
+  .chart-mode .bar{transition:width 450ms ease-in-out}
+}
 .bar-count{text-align:right;font-variant-numeric:tabular-nums}
 @media(max-width:600px){
   #distribution-table.chart-mode .chart-bar-layer{right:var(--edge-gap);grid-template-columns:minmax(0,1fr) 42px;gap:4px}
