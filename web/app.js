@@ -66,13 +66,15 @@ async function search(event){event?.preventDefault();const token=++generation;qu
 }
 const layout=document.querySelector('.layout');
 const viewButtons=document.querySelectorAll('.mobile-nav button');
+const scrollPositions=new Map();
 for(const button of viewButtons){
   button.addEventListener('click',()=>{
     const view=button.getAttribute('aria-controls');
     if(layout.dataset.view===view)return;
+    scrollPositions.set(layout.dataset.view,window.scrollY);
     layout.dataset.view=view;
     for(const item of viewButtons)item.setAttribute('aria-pressed',item===button);
-    window.scrollTo(0,0);
+    window.scrollTo(0,scrollPositions.get(view)??0);
   });
 }
 function alignChart(){
