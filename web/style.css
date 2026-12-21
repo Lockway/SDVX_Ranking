@@ -19,7 +19,8 @@
   .rank-table th:first-child{width:52px}
   .rank-table th:nth-child(2){width:88px}
   .rank-table th:nth-child(3){width:92px}
-  .rank-table th:last-child{width:66px}
+  .rank-table th:last-child{width:70px}
+  .rank-table th:last-child,.rank-table td:last-child{padding-right:12px;text-align:right}
 }
 /* A native profile link covers the entire ranking row. */
 .rank-table tbody tr{position:relative}
@@ -85,5 +86,11 @@
 .bar-count{text-align:right;font-variant-numeric:tabular-nums}
 @media(max-width:600px){
   #distribution-table.chart-mode .chart-bar-layer{right:var(--edge-gap);grid-template-columns:minmax(0,1fr) 42px;gap:4px}
-  #distribution-table .chart-heading{padding-right:4px}
+}
+@media(max-width:768px){
+  #distribution-table.chart-mode thead tr{position:relative}
+  #distribution-table.chart-mode th{position:static}
+  #distribution-table.chart-mode th:first-child{padding-left:var(--edge-gap,12px)}
+  #distribution-table.chart-mode .chart-heading{z-index:1;padding-right:var(--edge-gap,12px)}
+  .chart-heading .axis-arrow{display:none}
 }
