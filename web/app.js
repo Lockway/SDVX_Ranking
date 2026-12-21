@@ -64,9 +64,20 @@ async function search(event){event?.preventDefault();const token=++generation;qu
   if(query){$('status').textContent='Searching…';try{const key=`e:${query}`;const shard=await json(`./search/${bucket(key)}.json`);if(token!==generation)return;matches=shard[key]??[];}catch(e){if(token===generation)$('status').textContent=e.message;return;}}
   if(token===generation)render();
 }
+const layout=document.querySelector('.layout');
+const viewButtons=document.querySelectorAll('.mobile-nav button');
+for(const button of viewButtons){
+  button.addEventListener('click',()=>{
+    const view=button.getAttribute('aria-controls');
+    if(layout.dataset.view===view)return;
+    layout.dataset.view=view;
+    for(const item of viewButtons)item.setAttribute('aria-pressed',item===button);
+    window.scrollTo(0,0);
+  });
+}
 function alignChart(){
   const row=$('tiers').firstElementChild;
-  if(!row)return;
+  if(!row||!row.getClientRects().length)return;
   const count=row.querySelector('.tier-count');
   const start=count.getBoundingClientRect().left-row.getBoundingClientRect().left;
   $('distribution-table').style.setProperty('--bar-start',`${start+12}px`);

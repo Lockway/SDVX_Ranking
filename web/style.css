@@ -27,6 +27,24 @@
 .rank-table .profile-link::after{content:"";position:absolute;inset:0;cursor:pointer}
 .rank-table tbody tr:focus-within{outline:2px solid var(--accent);outline-offset:-2px;background:var(--hover-bg)}
 
+.mobile-nav{display:none}
+@media(max-width:768px){
+  :root{--nav-height:clamp(92px,15dvh,120px);--nav-inset:calc(var(--nav-height) + env(safe-area-inset-bottom,0px))}
+  html{scroll-padding-bottom:var(--nav-inset)}
+  main{padding-bottom:calc(var(--nav-inset) + 16px)}
+  .layout[data-view="ranking-panel"] #distribution-panel,
+  .layout[data-view="distribution-panel"] #ranking-panel{display:none}
+  .mobile-nav{position:fixed;inset:auto 0 0;z-index:10;display:grid;grid-template-columns:1fr 1fr;background:#fff;padding-bottom:env(safe-area-inset-bottom,0px);box-shadow:0 -1px var(--line)}
+  .mobile-nav button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;height:var(--nav-height);padding:5px 0 2px;border:0;border-radius:0;color:#000;font-size:clamp(17px,5vw,22px);font-weight:700}
+  .mobile-nav img{width:auto;height:60%;object-fit:contain}
+  .mobile-nav button[aria-pressed=true]::before{content:"";position:absolute;inset:0 5% auto;height:5px;background:#000}
+  .mobile-nav button:active{background:var(--hover-bg)}
+  .mobile-nav button:focus-visible{outline-offset:-3px}
+}
+@media(max-width:768px) and (hover:hover){
+  .mobile-nav button:hover{background:var(--hover-bg)}
+}
+
 /* One emblem spans the four subdivisions of each tier. */
 #distribution-table{overflow-x:auto}
 #distribution-table table{min-width:520px}
